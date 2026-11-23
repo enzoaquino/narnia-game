@@ -1,10 +1,12 @@
 import { TILE, DOOR_OPEN_TIME, WOLF, WEAPONS } from '../config.js';
 import { overlaps } from '../engine/collision.js';
+import { DIRS } from './direction.js';
 import { parseRoomDef } from './roomdef.js';
 import { Player } from './player.js';
 import { Wolf } from './enemies.js';
 import { Npc } from './npc.js';
 import { Pickup } from './items.js';
+import { Arrow } from './projectiles.js';
 
 /** A live room built from a room definition. Hooks receive this object. */
 export class Room {
@@ -25,6 +27,7 @@ export class Room {
     this.enemies = [];
     this.npcs = [];
     this.pickups = [];
+    this.arrows = [];
     this.dialogueQueue = [];
     this.hadEnemies = false;
     this.clearedFired = false;
@@ -114,12 +117,30 @@ export class Room {
 
     for (const e of this.enemies) e.update(dt, p, this.isSolidAt);
 
+    const shot = p.takeShot();
+    if (shot) {
+      const d = DIRS[shot.facing];
+      const start = WEAPONS.bow.arrowStart;
+      this.arrows.push(new Arrow(shot.facing, shot.x + d.x * start, shot.y + d.y * start));
+    }
+    for (const a of this.arrows) {
+      a.update(dt, this.isSolidAt);
+      if (a.done) continue;
+      const target = this.enemies.find((e) => !e.dead && overlaps(a, e));
+      if (target) {
+        a.done = true; // one arrow, one hit (even if the enemy is still flashing)
+        const c = a.center();
+        this.hitEnemy(target, a.damage, c.x, c.y);
+      }
+    }
+    this.arrows = this.arrows.filter((a) => !a.done);
+
     const hit = p.attackBox();
     if (hit) {
       const { x, y } = p.center();
       const damage = WEAPONS[p.weapon].damage;
       for (const e of this.enemies) {
-        if (!e.dead && overlaps(hit, e) && e.hurt(damage, x, y) && e.dead) this.dropLoot(e);
+        if (!e.dead && overlaps(hit, e)) this.hitEnemy(e, damage, x, y);
       }
     }
 
@@ -147,6 +168,13 @@ export class Room {
       this.exitTimer = DOOR_OPEN_TIME;
       this.tiles[this.exit.row][this.exit.col] = 'door_open';
     }
+  }
+
+  /** Damage an enemy; returns true if the hit landed. Handles what a defeat leaves behind. */
+  hitEnemy(enemy, damage, fromX, fromY) {
+    const landed = enemy.hurt(damage, fromX, fromY);
+    if (landed && enemy.dead) this.dropLoot(enemy);
+    return landed;
   }
 
   dropLoot(enemy) {

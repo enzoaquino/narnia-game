@@ -186,3 +186,33 @@ test('a room knows its size in tiles and pixels', () => {
   assert.equal(big.isSolidAt(39, 5), true);
   assert.equal(big.isSolidAt(40, 5), true);
 });
+
+function roomWithBowAndWolf(wolfX) {
+  const room = new Room(testRoomDef({ entities: [{ type: 'wolf', x: wolfX, y: 5 }] }), { rng: NO_DROP });
+  const p = room.player;
+  p.x = 3 * TILE + 2;
+  p.y = 5 * TILE + 2;
+  p.facing = 'right';
+  p.addWeapon('bow');
+  const wolf = room.enemies[0];
+  wolf.update = () => {}; // hold the wolf still for the test
+  return { room, p, wolf };
+}
+
+test('a bow shot flies across the room and hits a wolf once', () => {
+  const { room, wolf } = roomWithBowAndWolf(10);
+  room.update(STEP, press('attack'));
+  assert.equal(room.arrows.length, 1);
+  run(60, () => room.update(STEP, NONE));
+  assert.equal(wolf.health, 1);
+  assert.equal(room.arrows.length, 0);
+});
+
+test('an arrow that misses stops at the wall', () => {
+  const { room, p, wolf } = roomWithBowAndWolf(10);
+  p.facing = 'left';
+  room.update(STEP, press('attack'));
+  run(60, () => room.update(STEP, NONE));
+  assert.equal(room.arrows.length, 0);
+  assert.equal(wolf.health, 2);
+});

@@ -28,6 +28,7 @@ export function drawRoom(r, room, camera = { x: 0, y: 0 }) {
       ...room.pickups.filter(inView).map((i) => ({ bottom: i.y + i.h, draw: () => r.sprite(i.spriteName(), i.x, i.y) })),
       ...room.npcs.filter(inView).map((n) => ({ bottom: n.y + n.h, draw: () => r.sprite(n.spriteName(), n.x, n.y) })),
       ...room.enemies.filter(inView).map((e) => ({ bottom: e.y + e.h, draw: () => drawWolf(r, e) })),
+      ...room.arrows.filter(inView).map((a) => ({ bottom: a.y + a.h, draw: () => r.sprite(a.spriteName(), a.x, a.y) })),
       { bottom: room.player.y + room.player.h, draw: () => drawPlayer(r, room.player) },
     ];
     drawables.sort((a, b) => a.bottom - b.bottom).forEach((d) => d.draw());

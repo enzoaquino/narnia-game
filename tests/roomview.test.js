@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { drawRoom, heldWeaponSprite } from '../src/game/roomview.js';
 import { Room } from '../src/game/room.js';
 import { Player } from '../src/game/player.js';
-import { testRoomDef, bigMap } from './helpers.js';
+import { testRoomDef, bigMap, fakeInput } from './helpers.js';
 
 function fakeRenderer() {
   const calls = [];
@@ -62,4 +62,13 @@ test('the held weapon is drawn on the melee hitbox, or as a bow in front of Lucy
   assert.deepEqual(heldWeaponSprite(p), { name: 'dagger_right', x: box.x, y: box.y });
   p.weapon = 'bow';
   assert.equal(heldWeaponSprite(p).name, 'bow_right');
+});
+
+test('arrows in flight are drawn', () => {
+  const room = new Room(testRoomDef());
+  room.player.addWeapon('bow');
+  room.update(1 / 60, fakeInput({ pressed: ['attack'] }));
+  const r = fakeRenderer();
+  drawRoom(r, room);
+  assert.equal(r.calls.filter((c) => c.name === 'arrow_down').length, 1);
 });
