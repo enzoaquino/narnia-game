@@ -99,6 +99,7 @@ export const BOSSES = {
     recoverTime: 0.4,
     fleeSpeed: 90,
     fleeTime: 0.8,
+    starsX: { left: 2, right: 22, up: 12, down: 12 }, // where the dizzy stars sit over the head, by facing
     shake: 1, // px the wind-up wobbles left and right
     walkFrameTime: 0.2,
   },

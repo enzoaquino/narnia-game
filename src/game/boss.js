@@ -160,7 +160,7 @@ export class Boss {
     const x = this.x - c.spriteOffset.x + shake;
     const y = this.y - c.spriteOffset.y;
     const list = [{ name: `${c.sprite}_${this.facing}_${frame}`, x, y, alpha }];
-    if (this.state === 'stunned') list.push({ name: 'stars', x: x + 12, y: y - 4, alpha: 1 });
+    if (this.state === 'stunned') list.push({ name: 'stars', x: x + c.starsX[this.facing], y: y - 4, alpha: 1 });
     return list;
   }
 }

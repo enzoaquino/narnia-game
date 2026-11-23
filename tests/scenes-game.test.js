@@ -4,7 +4,7 @@ import { TitleScene } from '../src/game/scenes/title.js';
 import { PlayScene } from '../src/game/scenes/play.js';
 import { VictoryScene } from '../src/game/scenes/victory.js';
 import { DialogueScene } from '../src/game/dialogue.js';
-import { STEP, DEATH_PAUSE, PLAYER } from '../src/config.js';
+import { STEP, DEATH_PAUSE, PLAYER, BOSSES } from '../src/config.js';
 import { testRoomDef, fakeInput, run, bigMap } from './helpers.js';
 
 const NONE = fakeInput();
@@ -72,6 +72,27 @@ test('a dialogue request opens a DialogueScene on the stack', () => {
   play.update(STEP, NONE);
   assert.equal(pushed.length, 1);
   assert.ok(pushed[0] instanceof DialogueScene);
+  assert.equal(pushed[0].speaker, 'Lucy');
+});
+
+test('a line spoken when a boss is beaten waits until he has run off', () => {
+  const game = fakeGame({
+    rooms: [testRoomDef({ map: bigMap(20, 12), entities: [{ type: 'maugrim', x: 10, y: 5 }], hooks: { onBossDefeated: (r) => r.say('Lucy', ['He ran!']) } })],
+  });
+  const play = new PlayScene(game, 0);
+  const pushed = [];
+  play.stack = { push: (s) => pushed.push(s) };
+  const boss = play.room.enemies[0];
+  const p = play.room.player;
+  p.facing = 'right';
+  p.x = boss.x - p.w - 2;
+  p.y = boss.y + 4;
+  boss.health = 1;
+  play.update(STEP, press('attack'));
+  assert.equal(boss.defeated, true);
+  assert.equal(pushed.length, 0, 'still running off: no dialogue yet');
+  run(Math.ceil(BOSSES.maugrim.fleeTime / STEP) + 2, () => play.update(STEP, NONE));
+  assert.equal(pushed.length, 1);
   assert.equal(pushed[0].speaker, 'Lucy');
 });
 

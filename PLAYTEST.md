@@ -6,7 +6,7 @@ Run through the general checks and the section for any room you changed. Serve l
 - [ ] Title screen shows; Space starts; N starts a new game when a save exists.
 - [ ] Refreshing mid-game returns to the title. Once there are 2+ rooms, refreshing in room 2 or later offers "continue (room N)" and "Press N for a new game".
 - [ ] Text is crisp; pixels are sharp; the page doesn't scroll when using arrow keys or Space.
-- [ ] Losing all hearts shows "Try again" and restarts the current room at full health.
+- [ ] Losing all hearts shows "Ouch! Try again..." and restarts the current room at full health.
 - [ ] Finishing the last room shows the victory screen; Space starts over from room 1.
 
 ## Touch (phone or tablet; real device, not just browser emulation)
@@ -24,11 +24,20 @@ Run through the general checks and the section for any room you changed. Serve l
 - [ ] Lucy starts below the wardrobe, facing down.
 - [ ] Walk to all four corners of the map: the view scrolls smoothly, stops at the map edges, never shows past them, and nothing draws over the HUD.
 - [ ] No walking through trees, rocks or Mr. Tumnus, and no getting stuck on corners.
-- [ ] Mr. Tumnus faces Lucy when she's near; E next to him plays his warning.
+- [ ] Mr. Tumnus faces Lucy when she's near; E next to him warns about Maugrim and mentions the sword on the path.
 - [ ] Five wolves wander, chase when close, take 2 hits, sometimes drop a heart.
 - [ ] Touching a wolf costs half a heart with knockback and a short flicker.
-- [ ] After all wolves are gone, Tumnus thanks Lucy and the key appears in the HUD.
+- [ ] Clearing all the wolves gives nothing: no key, and Tumnus says the same thing.
+- [ ] Maugrim sleeps by the gate (bottom-right) until Lucy gets close. When he wakes, a health bar with his name appears under the HUD.
+- [ ] Hitting a sleeping Maugrim wakes him too, and the bar appears.
+- [ ] He stalks Lucy, then shakes for a moment, then charges in a straight line. Touching him costs a full heart.
+- [ ] Charging into a tree or rock stuns him: stars circle his head and he stays put for about a second. This is the time to hit him.
+- [ ] Each hit makes him flash, and the bar shrinks. He is not knocked back.
+- [ ] Below half health the wind-up is shorter and the charge faster.
+- [ ] When beaten he runs off, fading away. Only then Lucy says "Maugrim ran away! And he dropped a key..." and a key lies where he stood. Tumnus's line changes.
+- [ ] Walking onto the key picks it up (key shows in the HUD). No contact damage from him while he flees.
 - [ ] Touching the gate without the key does nothing; with the key it opens and the room ends.
+- [ ] Losing all hearts shows "Ouch! Try again..." and restarts the room: Maugrim is back asleep at full health, and Lucy has only the weapons she entered with.
 
 ## Weapons
 - [ ] Lucy starts with the dagger (HUD shows its icon): short reach, quick swings.

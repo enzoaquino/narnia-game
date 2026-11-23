@@ -82,6 +82,18 @@ test('a charge into a wall stuns him, then he stalks again', () => {
   assert.equal(b.state, 'stalk');
 });
 
+test('the dizzy stars sit over the side his head is on', () => {
+  const b = bossAt(8, 5);
+  b.state = 'stunned';
+  const starsX = (facing) => {
+    b.facing = facing;
+    const list = b.sprites();
+    return list.find((s) => s.name === 'stars').x - list[0].x;
+  };
+  assert.ok(starsX('left') < starsX('down'));
+  assert.ok(starsX('down') < starsX('right'));
+});
+
 test('a charge that runs its full time without a wall ends in a short recovery', () => {
   const b = bossAt(1, 5);
   const lucy = at(2000, b.center().y);

@@ -38,7 +38,8 @@ export class PlayScene {
     this.room.update(dt, input);
     this.game.canSwitchWeapon = this.room.player.weapons.length > 1;
 
-    const talk = this.room.takeDialogue();
+    // Lucy's line waits until a beaten boss has run off, so the player sees him go.
+    const talk = this.room.enemyFleeing() ? null : this.room.takeDialogue();
     if (talk) {
       this.stack.push(new DialogueScene(talk.speaker, talk.lines, talk.onDone));
       return;

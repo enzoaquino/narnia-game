@@ -101,22 +101,61 @@ entered the room with, so anything picked up in the failed attempt is put back.
 ### Player (Lucy)
 - Moves in 4 directions at a fixed speed; diagonal input allowed, normalized
   so diagonal is not faster. Facing direction follows the last movement input.
-- Attack on Space with the held weapon (see Weapons). A melee swing is a short-lived hitbox in front of the player in the
-  facing direction (~0.25 s), with a short cooldown. Player stops moving
-  during the swing.
+- Attack on Space with the held weapon (see Weapons). Each weapon has its own
+  `attackTime` and cooldown (in `WEAPONS`); a melee swing is a short-lived
+  hitbox in front of Lucy in the facing direction. Lucy can't move while attacking.
 - **Health:** starts with 3 hearts (6 half-heart units). Enemy contact deals
   half a heart.
 - On hit: knockback away from the source, then **~1 s invulnerability**
   (sprite flickers).
-- **Death:** at 0 health, the current room restarts from its initial state
-  with full health. No lives counter.
+- **Death:** at 0 health, a gentle "Ouch! Try again..." shows and the current
+  room restarts from its initial state with full health (bosses asleep and at
+  full health again). No lives counter.
 
 ### Enemies
-- Enemy types are small reusable behavior definitions. Initial type:
-  - **Wolf** (the Witch's secret police): wanders randomly; switches to
-    chasing when the player is within a radius; 2 hits to defeat; brief
-    knockback when hit.
-- Defeated enemies have a chance to drop a heart pickup (restores 1 heart).
+- Enemy types are small reusable behavior definitions, registered in
+  `ENEMY_TYPES` in `src/game/enemies.js`. Each entry gives a `create(col, row, rng)`
+  factory, a tile `footprint` (`{ cols, rows }`, from the entity's x, y rightwards
+  and down; every covered tile must be open floor), a `heartDropChance` and a `boss`
+  flag. A new enemy is a class + sprites + one registry line, and it becomes a
+  valid room entity type automatically.
+- **Enemy contract:** `x, y, w, h`, `health`, `damage`, `hurt(amount, fromX, fromY)`
+  (returns true if the hit landed), `update(dt, player, isSolidAt)`, `center()`,
+  `sprites()` (a list of `{ name, x, y, alpha }` the room view draws, so enemies
+  draw themselves), `defeated` (beaten but possibly still on screen, e.g. fleeing:
+  it can't be hit and does no damage and no longer counts as remaining) and `dead`
+  (finished: removed from the room).
+- **Wolf** (the Witch's secret police): wanders randomly; switches to
+  chasing when the player is within a radius; 2 hits to defeat (with the
+  dagger); brief knockback when hit.
+- Defeated wolves have a chance to drop a heart pickup (restores 1 heart).
+
+### Bosses
+A boss is an enemy (`boss: true` in `ENEMY_TYPES`) built on the generic `Boss`
+class in `src/game/boss.js`; each boss is a `BOSSES` entry in `src/config.js`
+(health, damage, box, timings, speeds) plus 32×32 sprites in `src/art/bosses.js`.
+
+States: `idle` → (Lucy within `wakeRadius`) `stalk` → `windup` (shakes) →
+`charge` (straight line, in the direction faced at wind-up) → `stunned` (the
+charge hit a wall: stars, stands still) or `recover` (the charge ran out) → `stalk`.
+At half health or less (phase 2) the wind-up is shorter and the charge faster.
+At 0 health the boss is `defeated`: it runs away from Lucy, fading out, then is
+removed (`dead`). Defeat calls `onBossDefeated` instead of the heart drop.
+
+Rulings:
+- A hit also wakes a sleeping boss (so an arrow from afar starts the fight).
+- A boss's `hurt` ignores knockback; it just flashes (`hurtTime`, also its
+  short invulnerability).
+- Touching a boss costs a full heart; a fleeing boss does no damage.
+- Lucy's line after a boss falls waits until he has run off (`room.enemyFleeing()`), so the player sees him fade away first.
+
+| Boss | Health | Footprint | Notes |
+|---|---|---|---|
+| Maugrim | 12 | 2×2 tiles | Wolf captain; guards the gate in Room 1 |
+
+While a boss is awake the HUD shows a **boss bar**: a dark strip under the HUD
+row (`BOSS_BAR`) with the boss's name and a red health bar. It disappears when
+the boss is defeated. `room.activeBoss()` returns the awake boss, or null.
 
 ### NPCs
 - Stand still, face toward the player when nearby.
@@ -164,10 +203,12 @@ entered the room with, so anything picked up in the failed attempt is put back.
 - **Mr. Tumnus** stands near the lamp-post. Initial dialogue warns Lucy that
   the White Witch's wolves are about.
 - **Five wolves** patrol the room.
+- **Maugrim**, the wolf captain (a 2×2 boss), sleeps at (22,17) by the gate.
 - A **sword** lies on the path at (15,10) and a **bow** is hidden in a tree nook at (29,2),
   entered from the left through the gap at (26,2).
-- When all wolves are defeated (`onEnemiesCleared`), Tumnus's dialogue
-  changes; when that dialogue finishes, he gives Lucy the key.
+- Tumnus warns about Maugrim and the sword on the path.
+- Clearing the wolves gives nothing. Defeating Maugrim (`onBossDefeated`)
+  drops the key where he stood, Lucy says he ran away, and Tumnus's dialogue changes.
 - Touching the exit with the key moves on to the next room (or the victory
   screen while Room 1 is the only room).
 
@@ -196,7 +237,8 @@ src/
     direction.js               DIRS, facingFromVector, chooseFacing
     roomdef.js                 DEFAULT_LEGEND, ENTITY_TYPES, validateRoomDef, parseRoomDef, RoomError, legendFor
     player.js                  Player
-    enemies.js                 Wolf
+    enemies.js                 Wolf, ENEMY_TYPES registry
+    boss.js                    Boss (generic charge-pattern boss)
     npc.js                     Npc
     items.js                   Pickup (key, heart, sword, bow)
     loadout.js                 starting loadout, sanitising a saved loadout
@@ -214,6 +256,7 @@ src/
     tiles.js                   TILE_SPRITES
     characters.js              CHARACTER_SPRITES
     items.js                   ITEM_SPRITES (hearts, key, swords)
+    bosses.js                  BOSS_SPRITES (32×32 bosses, dizzy stars)
     index.js                   SPRITES, PALETTE, SPRITE_GROUPS
   rooms/
     index.js                   ROOMS (play order)
@@ -235,8 +278,9 @@ can be tested in Node without a browser.
 ### Frame data flow
 1. `input` snapshot for this frame.
 2. Top scene `update(dt)`. For Play: room updates entities → entities read
-   input, move via `collision.moveAndSlide`, check overlaps (sword vs.
-   enemies, enemies vs. player, player vs. items/doors) → room checks hook
+   input, move via `collision.moveAndSlide`, check overlaps (the attack
+   hitbox and arrows vs. enemies, enemies vs. player, player vs. items/doors;
+   `defeated` enemies can't be hit and do no damage) → room checks hook
    conditions (e.g., enemies cleared).
 3. Render: tiles → entities sorted by y → HUD → overlays (dialogue).
 4. `input` clears per-frame "pressed" state.
@@ -260,9 +304,12 @@ export default {
       dialogue: ["Good evening, Daughter of Eve!", "..."] },
     { type: "wolf", x: 3, y: 7 },
     { type: "wolf", x: 12, y: 8 },
+    { type: "maugrim", x: 22, y: 17 },   // 2×2 tiles from x, y
   ],
   hooks: {
     onEnter(room) {},
+    onBossDefeated(room, boss) {          // e.g. room.dropItem("key", boss.center().x, boss.center().y)
+    },
     onEnemiesCleared(room) {
       room.npc("tumnus")
         .setDialogue(["You did it! Take this key."])
@@ -288,15 +335,16 @@ Entity positions are in tile coordinates.
 
 **Room API available to hooks:** `room.npc(id)`, `room.giveKey()`,
 `room.spawn(entityDef)`, `room.enemiesRemaining()`, `room.player`,
-`room.say(speaker, lines)`, `room.giveWeapon(kind)`. New engine capabilities needed by later rooms
+`room.say(speaker, lines)`, `room.giveWeapon(kind)`,
+`room.dropItem(kind, x, y)` (a pickup centred on pixel x, y), `room.activeBoss()`. New engine capabilities needed by later rooms
 are added here or as new entity types.
 
 ### Validation (on room load)
 - Map is 11–44 strings of 16–64 characters, all the same length.
 - Every character is in the legend.
 - Exactly one entrance and exactly one exit.
-- Entity types are known; entity positions are inside the map and not on
-  solid tiles.
+- Entity types are known (`npc`, `key`, `heart`, `sword`, `bow`, `wolf`, `maugrim`); entity positions are inside the map and every tile an
+  entity covers (2×2 for `maugrim`) is not solid.
 
 A failure stops the game and draws a readable error message on the canvas
 (and logs to the console) instead of a blank screen.

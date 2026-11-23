@@ -1,7 +1,9 @@
 // Room 1: Lantern Waste. PLACEHOLDER until the kids' outline arrives.
 // Lucy steps out of the wardrobe into a snowy wood with a lamp-post.
 // The map is 32x22 tiles: two screens across and two down, so the view scrolls.
-// Goal: chase off the White Witch's wolves; then Mr. Tumnus gives Lucy the key.
+// Layout: the wardrobe top-left, Mr. Tumnus by the lamp-post, a sword on the path at (15,10),
+// a bow in the top-right nook at (29,2), and the wolf captain Maugrim guarding the gate
+// bottom-right at (22,17). The wolves wander; beating Maugrim makes him drop the key.
 //
 // Map legend: . snow  , path  T tree  R rock  L lamp-post  W wardrobe (entrance)  X exit
 export default {
@@ -41,8 +43,8 @@ export default {
       y: 4,
       dialogue: [
         'Oh! A Daughter of Eve, here in Narnia! I am Mr. Tumnus.',
-        "Careful! The White Witch's wolves are prowling these woods. They say a sword lies along the path.",
-        'If you could chase them all away, I could show you the way on.',
+        "Careful! The White Witch's wolves are prowling these woods, and their captain, Maugrim, guards the old gate.",
+        'They say a sword lies along the path. You will want it before you go near him!',
       ],
     },
     { type: 'wolf', x: 3, y: 6 },
@@ -50,6 +52,7 @@ export default {
     { type: 'wolf', x: 20, y: 7 },
     { type: 'wolf', x: 15, y: 16 },
     { type: 'wolf', x: 28, y: 13 },
+    { type: 'maugrim', x: 22, y: 17 },
     { type: 'sword', x: 15, y: 10 },
     { type: 'bow', x: 29, y: 2 },
   ],
@@ -59,17 +62,11 @@ export default {
         room.say('Lucy', ['Snow? Inside a wardrobe? And a lamp-post in the middle of a wood!']);
       }
     },
-    onEnemiesCleared(room) {
-      room
-        .npc('tumnus')
-        .setDialogue([
-          'You chased off the wolves! How brave you are.',
-          'Here, take this key. It opens the old gate far to the south-east.',
-        ])
-        .onDone(() => {
-          room.giveKey();
-          room.npc('tumnus').setDialogue(['Hurry along now, and mind the Witch!']);
-        });
+    onBossDefeated(room, boss) {
+      const c = boss.center();
+      room.dropItem('key', c.x, c.y);
+      room.say('Lucy', ['Maugrim ran away! And he dropped a key...']);
+      room.npc('tumnus').setDialogue(['You chased off Maugrim! How brave you are. Hurry along now!']);
     },
   },
 };

@@ -205,6 +205,11 @@ export class Room {
     return this.enemies.find((e) => e.boss && e.awake) ?? null;
   }
 
+  /** A beaten enemy is still running off the screen. */
+  enemyFleeing() {
+    return this.enemies.some((e) => e.defeated && !e.dead);
+  }
+
   touchingExit() {
     // The exit tile grown by 1px, so standing flush against it counts.
     const zone = { x: this.exit.col * TILE - 1, y: this.exit.row * TILE - 1, w: TILE + 2, h: TILE + 2 };

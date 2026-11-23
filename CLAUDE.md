@@ -40,7 +40,9 @@ source ~/.nvm/nvm.sh && nvm use 24 >/dev/null && node --test
 
 ## Rooms
 
-Each room is one module in `src/rooms/` exporting `{ id, name, map, legend?, entities, hooks }`. The map is 11–44 strings of 16–64 characters (all the same length). Entity positions are in **tile** coordinates. Per-room rules live in hooks (`onEnter`, `onEnemiesCleared`, …) that use the room API (`room.npc(id)`, `room.giveKey()`, `room.spawn()`, `room.say()`, …). The full format and default tile legend are in the spec.
+Each room is one module in `src/rooms/` exporting `{ id, name, map, legend?, entities, hooks }`. The map is 11–44 strings of 16–64 characters (all the same length). Entity positions are in **tile** coordinates. Per-room rules live in hooks (`onEnter`, `onEnemiesCleared`, `onBossDefeated`, …) that use the room API (`room.npc(id)`, `room.giveKey()`, `room.spawn()`, `room.say()`, …). The full format and default tile legend are in the spec.
+
+Enemies (including bosses) are registered in `ENEMY_TYPES` in `src/game/enemies.js`; a new enemy is a class + sprites + one registry line.
 
 When a room needs something new, prefer adding a hook, a room-API method, or a new entity type over special-casing that room in engine code.
 
@@ -54,7 +56,7 @@ When a room needs something new, prefer adding a hook, a room-API method, or a n
 
 ## Art
 
-Sprites are 16×16 arrays of strings, one character per pixel, with a palette mapping characters to colors (`.` = transparent). Characters have 4 directions × 2 walk frames (left may mirror right). Shared colors live in `src/art/palette.js`. For any sprite work, use the `drawing-sprites` skill (`.claude/skills/drawing-sprites/`). Its `preview.mjs` renders sprites zoomed and in-game beside the existing cast. Don't judge pixel art from the strings alone.
+Sprites are 16×16 arrays of strings, one character per pixel, with a palette mapping characters to colors (`.` = transparent). Characters have 4 directions × 2 walk frames (left may mirror right). Shared colors live in `src/art/palette.js`. For any sprite work, use the `drawing-sprites` skill (`.claude/skills/drawing-sprites/`). Its `preview.mjs` renders sprites zoomed and in-game beside the existing cast. Bosses are 32×32 in `src/art/bosses.js`. Don't judge pixel art from the strings alone.
 
 ## Verification
 
