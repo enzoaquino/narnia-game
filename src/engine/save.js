@@ -8,7 +8,7 @@ function defaultStorage() {
   }
 }
 
-/** Remembers which room the player reached. Silently does nothing if storage is unavailable. */
+/** Remembers which room the player reached (plus whatever else the game stores with it). Silently does nothing if storage is unavailable. */
 export function createSave(storage = defaultStorage()) {
   return {
     load() {
@@ -16,7 +16,7 @@ export function createSave(storage = defaultStorage()) {
         const raw = storage?.getItem(KEY);
         if (!raw) return null;
         const data = JSON.parse(raw);
-        return Number.isInteger(data?.roomIndex) && data.roomIndex >= 0 ? { roomIndex: data.roomIndex } : null;
+        return Number.isInteger(data?.roomIndex) && data.roomIndex >= 0 ? { ...data } : null;
       } catch {
         return null;
       }

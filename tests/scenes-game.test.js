@@ -50,7 +50,7 @@ test('title: N clears the save and starts from room 0', () => {
 test('entering a room saves progress', () => {
   const game = fakeGame();
   new PlayScene(game, 1);
-  assert.deepEqual(game.stored, { roomIndex: 1 });
+  assert.deepEqual(game.stored, { roomIndex: 1, weapons: ['dagger'], weapon: 'dagger' });
 });
 
 test('completing a room starts the next one; completing the last one wins', () => {
@@ -149,4 +149,62 @@ test('the play scene camera follows Lucy on big maps', () => {
   p.x = 320 - p.w / 2;
   p.y = 240 - p.h / 2;
   assert.deepEqual(play.camera(), { x: 192, y: 152 });
+});
+
+test('a room starts with the weapons Lucy carried in', () => {
+  const game = fakeGame();
+  game.loadout = { weapons: ['dagger', 'sword'], weapon: 'sword' };
+  const play = new PlayScene(game, 0);
+  assert.equal(play.room.player.weapon, 'sword');
+  assert.deepEqual(game.stored, { roomIndex: 0, weapons: ['dagger', 'sword'], weapon: 'sword' });
+});
+
+test('weapons found in a room are carried to the next one', () => {
+  const game = fakeGame();
+  const play = new PlayScene(game, 0);
+  play.room.player.addWeapon('bow');
+  play.room.completed = true;
+  play.update(STEP, NONE);
+  assert.deepEqual(game.loadout, { weapons: ['dagger', 'bow'], weapon: 'bow' });
+  assert.deepEqual(game.calls, [['start', 1]]);
+});
+
+test('after a defeat the room restarts with the weapons Lucy entered with', () => {
+  const game = fakeGame();
+  const play = new PlayScene(game, 0);
+  play.room.player.addWeapon('bow');
+  play.room.player.hurt(99, 0, 0);
+  play.update(STEP, NONE);
+  run(Math.ceil(DEATH_PAUSE / STEP) + 1, () => play.update(STEP, NONE));
+  assert.deepEqual(play.room.player.weapons, ['dagger']);
+});
+
+test('the swap control is offered only with two or more weapons', () => {
+  const game = fakeGame();
+  const play = new PlayScene(game, 0);
+  play.update(STEP, NONE);
+  assert.equal(game.canSwitchWeapon, false);
+  play.room.player.addWeapon('sword');
+  play.update(STEP, NONE);
+  assert.equal(game.canSwitchWeapon, true);
+  new TitleScene(game);
+  assert.equal(game.canSwitchWeapon, false);
+});
+
+test('title: continuing restores the saved weapons; a new game resets them', () => {
+  const game = fakeGame({ saved: { roomIndex: 1, weapons: ['dagger', 'bow'], weapon: 'bow' } });
+  new TitleScene(game).update(STEP, press('attack'));
+  assert.deepEqual(game.loadout, { weapons: ['dagger', 'bow'], weapon: 'bow' });
+  game.stored = { roomIndex: 1, weapons: ['dagger', 'bow'], weapon: 'bow' };
+  new TitleScene(game).update(STEP, press('newGame'));
+  assert.deepEqual(game.loadout, { weapons: ['dagger'], weapon: 'dagger' });
+});
+
+test('playing again after winning starts with just the dagger', () => {
+  const game = fakeGame();
+  game.loadout = { weapons: ['dagger', 'sword'], weapon: 'sword' };
+  const v = new VictoryScene(game);
+  run(60, () => v.update(STEP, NONE));
+  v.update(STEP, press('attack'));
+  assert.deepEqual(game.loadout, { weapons: ['dagger'], weapon: 'dagger' });
 });

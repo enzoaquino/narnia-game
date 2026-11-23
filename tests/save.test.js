@@ -44,3 +44,9 @@ test('never throws when storage is missing or blocked', () => {
     assert.doesNotThrow(() => save.clear());
   }
 });
+
+test('extra fields such as the loadout are kept', () => {
+  const save = createSave(memoryStorage());
+  save.save({ roomIndex: 1, weapons: ['dagger', 'bow'], weapon: 'bow' });
+  assert.deepEqual(save.load(), { roomIndex: 1, weapons: ['dagger', 'bow'], weapon: 'bow' });
+});

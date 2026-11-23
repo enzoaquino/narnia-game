@@ -10,7 +10,7 @@ import { Arrow } from './projectiles.js';
 
 /** A live room built from a room definition. Hooks receive this object. */
 export class Room {
-  constructor(def, { rng = Math.random, attempt = 1 } = {}) {
+  constructor(def, { rng = Math.random, attempt = 1, loadout } = {}) {
     const grid = parseRoomDef(def); // throws RoomError when the definition is broken
     this.def = def;
     this.rng = rng;
@@ -23,7 +23,7 @@ export class Room {
     this.cols = this.tiles[0].length;
     this.width = this.cols * TILE;
     this.height = this.rows * TILE;
-    this.player = Player.atTile(grid.spawn.col, grid.spawn.row, grid.spawn.facing);
+    this.player = Player.atTile(grid.spawn.col, grid.spawn.row, grid.spawn.facing, loadout);
     this.enemies = [];
     this.npcs = [];
     this.pickups = [];

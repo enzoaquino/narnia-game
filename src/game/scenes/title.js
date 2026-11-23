@@ -1,3 +1,4 @@
+import { defaultLoadout, cleanLoadout } from '../loadout.js';
 import { GAME_TITLE, GAME_SUBTITLE, VIEW_WIDTH, VIEW_HEIGHT, TILE } from '../../config.js';
 
 export class TitleScene {
@@ -5,6 +6,8 @@ export class TitleScene {
     this.game = game;
     this.time = 0;
     const saved = game.save.load();
+    this.saved = saved;
+    game.canSwitchWeapon = false;
     this.resumeIndex = saved && saved.roomIndex < game.rooms.length ? saved.roomIndex : 0;
   }
 
@@ -14,8 +17,10 @@ export class TitleScene {
     const touchNewGame = this.game.touch && this.resumeIndex > 0 && input.wasPressed('interact');
     if (input.wasPressed('newGame') || touchNewGame) {
       this.game.save.clear();
+      this.game.loadout = defaultLoadout();
       this.game.start(0);
     } else if (input.wasPressed('attack') || input.wasPressed('interact')) {
+      this.game.loadout = this.resumeIndex > 0 ? cleanLoadout(this.saved) : defaultLoadout();
       this.game.start(this.resumeIndex);
     }
   }

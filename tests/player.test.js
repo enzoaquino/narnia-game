@@ -206,3 +206,11 @@ test('spriteName reflects facing and walk frame', () => {
   });
   assert.deepEqual([...seen].sort(), ['lucy_right_0', 'lucy_right_1']);
 });
+
+test('loadout is a copy of what Lucy carries', () => {
+  const p = armed(['dagger', 'sword'], 'sword');
+  const l = p.loadout;
+  assert.deepEqual(l, { weapons: ['dagger', 'sword'], weapon: 'sword' });
+  l.weapons.push('bow');
+  assert.deepEqual(p.weapons, ['dagger', 'sword']);
+});

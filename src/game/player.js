@@ -27,6 +27,11 @@ export class Player {
     this.animTime = 0;
   }
 
+  /** A copy of the weapons Lucy carries and the one in her hand. */
+  get loadout() {
+    return { weapons: [...this.weapons], weapon: this.weapon };
+  }
+
   static atTile(col, row, facing = 'down', loadout = undefined) {
     return new Player(
       col * TILE + (TILE - PLAYER.box.w) / 2,

@@ -1,4 +1,5 @@
 import { VIEW_WIDTH } from '../../config.js';
+import { defaultLoadout } from '../loadout.js';
 import { drawSnowField } from './title.js';
 
 const INPUT_DELAY = 0.5; // so a key held from the last room doesn't skip this screen
@@ -7,12 +8,16 @@ export class VictoryScene {
   constructor(game) {
     this.game = game;
     this.time = 0;
+    game.canSwitchWeapon = false;
   }
 
   update(dt, input) {
     this.time += dt;
     if (this.time < INPUT_DELAY) return;
-    if (input.wasPressed('attack') || input.wasPressed('interact')) this.game.start(0);
+    if (input.wasPressed('attack') || input.wasPressed('interact')) {
+      this.game.loadout = defaultLoadout();
+      this.game.start(0);
+    }
   }
 
   render(r) {

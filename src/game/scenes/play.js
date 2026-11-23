@@ -1,4 +1,5 @@
 import { HUD_HEIGHT, DEATH_PAUSE, VIEW_WIDTH, VIEW_HEIGHT, PLAY_HEIGHT } from '../../config.js';
+import { cleanLoadout } from '../loadout.js';
 import { Room } from '../room.js';
 import { cameraFor } from '../camera.js';
 import { DialogueScene } from '../dialogue.js';
@@ -11,12 +12,17 @@ export class PlayScene {
     this.index = index;
     this.attempt = 1;
     this.deathTimer = 0;
+    this.entryLoadout = cleanLoadout(game.loadout); // what Lucy brought in; a retry starts from this
     this.room = this.buildRoom();
-    game.save.save({ roomIndex: index });
+    game.save.save({ roomIndex: index, ...this.entryLoadout });
   }
 
   buildRoom() {
-    return new Room(this.game.rooms[this.index], { rng: this.game.rng, attempt: this.attempt });
+    return new Room(this.game.rooms[this.index], {
+      rng: this.game.rng,
+      attempt: this.attempt,
+      loadout: this.entryLoadout,
+    });
   }
 
   update(dt, input) {
@@ -30,6 +36,7 @@ export class PlayScene {
     }
 
     this.room.update(dt, input);
+    this.game.canSwitchWeapon = this.room.player.weapons.length > 1;
 
     const talk = this.room.takeDialogue();
     if (talk) {
@@ -41,6 +48,7 @@ export class PlayScene {
       return;
     }
     if (this.room.completed) {
+      this.game.loadout = this.room.player.loadout;
       const next = this.index + 1;
       if (next < this.game.rooms.length) this.game.start(next);
       else this.game.win();

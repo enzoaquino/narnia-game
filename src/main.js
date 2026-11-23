@@ -8,6 +8,7 @@ import { createSave } from './engine/save.js';
 import { SPRITES, PALETTE } from './art/index.js';
 import { ROOMS } from './rooms/index.js';
 import { validateRoomDef, RoomError } from './game/roomdef.js';
+import { defaultLoadout } from './game/loadout.js';
 import { TitleScene } from './game/scenes/title.js';
 import { PlayScene } from './game/scenes/play.js';
 import { VictoryScene } from './game/scenes/victory.js';
@@ -29,6 +30,8 @@ const game = {
     game.save.clear();
     scenes.reset(new VictoryScene(game));
   },
+  loadout: defaultLoadout(),
+  canSwitchWeapon: false, // PlayScene sets this; the touch Swap button follows it
   touch: false, // true once the on-screen controls are in use; scenes show touch hints
 };
 
