@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Room } from '../src/game/room.js';
 import { RoomError } from '../src/game/roomdef.js';
-import { TILE, STEP, DOOR_OPEN_TIME, PLAYER } from '../src/config.js';
+import { TILE, STEP, DOOR_OPEN_TIME, PLAYER, BOSSES } from '../src/config.js';
 import { TEST_MAP, testRoomDef, fakeInput, run, bigMap } from './helpers.js';
 
 const NONE = fakeInput();
@@ -240,4 +240,56 @@ test('dropItem places a pickup centred on a point', () => {
 test('an unknown entity type passed to spawn throws', () => {
   const room = new Room(testRoomDef());
   assert.throws(() => room.spawn({ type: 'dragon', x: 3, y: 3 }), /unknown entity type "dragon"/);
+});
+
+function roomWithMaugrim(hooks = {}) {
+  const room = new Room(testRoomDef({ map: bigMap(20, 12), entities: [{ type: 'maugrim', x: 10, y: 5 }], hooks }), { rng: () => 0.5 });
+  const boss = room.enemies[0];
+  const p = room.player;
+  p.facing = 'right';
+  p.x = boss.x - p.w - 2;
+  p.y = boss.y + 4;
+  return { room, boss, p };
+}
+
+test('beating a boss fires onBossDefeated once, before onEnemiesCleared, with no heart drop', () => {
+  const order = [];
+  const { room, boss } = roomWithMaugrim({
+    onBossDefeated: (r, b) => order.push(['boss', b.name]),
+    onEnemiesCleared: () => order.push(['cleared']),
+  });
+  boss.health = 1;
+  room.update(STEP, press('attack'));
+  assert.deepEqual(order, [['boss', 'Maugrim'], ['cleared']]);
+  assert.equal(room.pickups.length, 0);
+  assert.equal(room.enemiesRemaining(), 0);
+  run(Math.ceil(BOSSES.maugrim.fleeTime / STEP) + 2, () => room.update(STEP, NONE));
+  assert.equal(room.enemies.length, 0, 'removed after running off');
+  assert.equal(order.length, 2);
+});
+
+test('a fleeing boss does no contact damage', () => {
+  const { room, boss, p } = roomWithMaugrim();
+  boss.health = 1;
+  room.update(STEP, press('attack'));
+  boss.x = p.x;
+  boss.y = p.y;
+  room.update(STEP, NONE);
+  assert.equal(p.health, PLAYER.maxHealth);
+});
+
+test('a boss hurts Lucy for a full heart on contact', () => {
+  const { room, boss, p } = roomWithMaugrim();
+  boss.x = p.x;
+  boss.y = p.y;
+  room.update(STEP, NONE);
+  assert.equal(p.health, PLAYER.maxHealth - BOSSES.maugrim.damage);
+});
+
+test('activeBoss is the awake boss, or null', () => {
+  const { room, boss } = roomWithMaugrim();
+  boss.state = 'idle';
+  assert.equal(room.activeBoss(), null);
+  boss.state = 'stalk';
+  assert.equal(room.activeBoss(), boss);
 });

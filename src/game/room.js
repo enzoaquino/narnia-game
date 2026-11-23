@@ -186,7 +186,10 @@ export class Room {
   /** Damage an enemy; returns true if the hit landed. Handles what a defeat leaves behind. */
   hitEnemy(enemy, damage, fromX, fromY) {
     const landed = enemy.hurt(damage, fromX, fromY);
-    if (landed && enemy.defeated) this.dropLoot(enemy);
+    if (landed && enemy.defeated) {
+      if (enemy.boss) this.def.hooks?.onBossDefeated?.(this, enemy);
+      else this.dropLoot(enemy);
+    }
     return landed;
   }
 
@@ -195,6 +198,11 @@ export class Room {
       const c = enemy.center();
       this.dropItem('heart', c.x, c.y);
     }
+  }
+
+  /** The boss that is awake and fighting (its health bar shows), or null. */
+  activeBoss() {
+    return this.enemies.find((e) => e.boss && e.awake) ?? null;
   }
 
   touchingExit() {

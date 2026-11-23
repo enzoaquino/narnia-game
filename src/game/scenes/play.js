@@ -70,7 +70,7 @@ export class PlayScene {
     drawHud(r, this.room);
     if (this.deathTimer > 0) {
       r.rect(0, 0, VIEW_WIDTH, VIEW_HEIGHT, 'rgba(120, 0, 20, 0.45)');
-      r.text('The wolves got you! Try again...', VIEW_WIDTH / 2, VIEW_HEIGHT / 2 - 4, { align: 'center', bold: true });
+      r.text('Ouch! Try again...', VIEW_WIDTH / 2, VIEW_HEIGHT / 2 - 4, { align: 'center', bold: true });
     }
   }
 }
