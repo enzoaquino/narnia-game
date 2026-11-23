@@ -255,8 +255,8 @@ src/
     palette.js                 PALETTE (shared colors)
     tiles.js                   TILE_SPRITES
     characters.js              CHARACTER_SPRITES
-    items.js                   ITEM_SPRITES (hearts, key, swords)
-    bosses.js                  BOSS_SPRITES (32×32 bosses, dizzy stars)
+    items.js                   ITEM_SPRITES (hearts, key, sword, dagger, bow, arrows, 8×8 weapon icons, stars)
+    bosses.js                  BOSS_SPRITES (32×32 bosses: Maugrim)
     index.js                   SPRITES, PALETTE, SPRITE_GROUPS
   rooms/
     index.js                   ROOMS (play order)

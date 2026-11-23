@@ -114,8 +114,11 @@ export class Room {
   update(dt, input) {
     if (this.completed || this.failed) return;
     if (this.exitOpen) {
+      // A beaten enemy keeps running off while the door opens, so it never freezes half-faded.
+      for (const e of this.enemies) if (e.defeated) e.update(dt, this.player, this.isSolidAt);
+      this.enemies = this.enemies.filter((e) => !e.dead);
       this.exitTimer -= dt;
-      if (this.exitTimer <= 0) this.completed = true;
+      if (this.exitTimer <= 0 && !this.enemyFleeing()) this.completed = true; // let him finish running off
       return;
     }
 
@@ -125,7 +128,10 @@ export class Room {
     for (const n of this.npcs) n.notice(p);
     if (input.wasPressed('interact')) {
       const n = this.npcs.find((npc) => npc.canTalkTo(p));
-      if (n) this.say(n.name, n.dialogue, () => n.finishTalking());
+      // Mashing E while dialogue is held back must not queue the same talk again.
+      if (n && !this.dialogueQueue.some((q) => q.npc === n)) {
+        this.dialogueQueue.push({ speaker: n.name, lines: [...n.dialogue], onDone: () => n.finishTalking(), npc: n });
+      }
     }
 
     for (const e of this.enemies) e.update(dt, p, this.isSolidAt);
@@ -188,7 +194,7 @@ export class Room {
     const landed = enemy.hurt(damage, fromX, fromY);
     if (landed && enemy.defeated) {
       if (enemy.boss) this.def.hooks?.onBossDefeated?.(this, enemy);
-      else this.dropLoot(enemy);
+      this.dropLoot(enemy);
     }
     return landed;
   }

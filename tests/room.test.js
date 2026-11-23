@@ -293,3 +293,38 @@ test('activeBoss is the awake boss, or null', () => {
   boss.state = 'stalk';
   assert.equal(room.activeBoss(), boss);
 });
+
+test('a boss still running off keeps fading and is removed while the exit door opens', () => {
+  const { room, boss } = roomWithMaugrim();
+  boss.health = 1;
+  room.update(STEP, press('attack'));
+  assert.equal(room.enemyFleeing(), true);
+  room.exitOpen = true;
+  room.exitTimer = DOOR_OPEN_TIME;
+  const before = boss.timer;
+  room.update(STEP, NONE);
+  assert.ok(boss.timer < before, 'the flee timer still runs');
+  run(Math.ceil(BOSSES.maugrim.fleeTime / STEP) + 2, () => room.update(STEP, NONE));
+  assert.equal(room.enemies.length, 0);
+  assert.equal(room.enemyFleeing(), false);
+});
+
+test('pressing E repeatedly does not queue the same NPC talk twice', () => {
+  const room = new Room(testRoomDef({ entities: [tumnus] }));
+  const p = room.player;
+  p.x = 7 * TILE + 2;
+  p.y = 4 * TILE;
+  p.facing = 'up';
+  run(3, () => room.update(STEP, press('interact')));
+  assert.equal(room.dialogueQueue.length, 1);
+});
+
+test('a boss goes through dropLoot with its own heartDropChance', () => {
+  const { room, boss } = roomWithMaugrim();
+  let asked = 0;
+  room.rng = () => { asked++; return 0; };
+  boss.health = 1;
+  room.update(STEP, press('attack'));
+  assert.equal(asked, 1);
+  assert.equal(room.pickups.length, 0, 'Maugrim chance is 0');
+});

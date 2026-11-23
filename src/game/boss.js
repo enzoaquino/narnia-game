@@ -2,6 +2,8 @@ import { TILE, BOSSES } from '../config.js';
 import { moveAndSlide } from '../engine/collision.js';
 import { DIRS, facingFromVector } from './direction.js';
 
+const STARS_SIZE = 8; // the dizzy-stars sprite is 8x8
+
 /**
  * A big enemy with a health bar and a charge pattern. Each boss is a BOSSES entry plus sprites.
  * idle → (Lucy near) stalk → windup → charge → stunned (hit a wall) or recover → stalk …
@@ -160,7 +162,7 @@ export class Boss {
     const x = this.x - c.spriteOffset.x + shake;
     const y = this.y - c.spriteOffset.y;
     const list = [{ name: `${c.sprite}_${this.facing}_${frame}`, x, y, alpha }];
-    if (this.state === 'stunned') list.push({ name: 'stars', x: x + c.starsX[this.facing], y: y - 4, alpha: 1 });
+    if (this.state === 'stunned') list.push({ name: 'stars', x: x + (c.starsX?.[this.facing] ?? (c.footprint.cols * TILE - STARS_SIZE) / 2), y: y - 4, alpha: 1 });
     return list;
   }
 }

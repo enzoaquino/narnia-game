@@ -36,7 +36,7 @@ source ~/.nvm/nvm.sh && nvm use 24 >/dev/null && node --test
 - `src/engine/` is game-agnostic plumbing. `src/game/` is gameplay: entities, scenes, room runtime. `src/art/` holds sprite data only. `src/rooms/` holds room definitions only.
 - Tunable numbers (speeds, timings, sizes, damage) live in `src/config.js`, not inline.
 - Grid: 16×16 px tiles; maps from 16×11 (one screen) up to 64×44 tiles; the camera follows Lucy; 16 px HUD on top (256×192 native), scaled up by an integer factor with smoothing off.
-- Rooms are validated on load: size, legend, exactly one entrance and one exit, entities on non-solid tiles. A bad room shows a readable error on the canvas, never a blank screen. Keep validation in step when adding tile or entity types.
+- Rooms are validated on load: size, legend, exactly one entrance and one exit, entities on non-solid tiles (multi-tile enemy footprints are checked). A bad room shows a readable error on the canvas, never a blank screen. Keep validation in step when adding tile or entity types.
 
 ## Rooms
 
@@ -56,7 +56,7 @@ When a room needs something new, prefer adding a hook, a room-API method, or a n
 
 ## Art
 
-Sprites are 16×16 arrays of strings, one character per pixel, with a palette mapping characters to colors (`.` = transparent). Characters have 4 directions × 2 walk frames (left may mirror right). Shared colors live in `src/art/palette.js`. For any sprite work, use the `drawing-sprites` skill (`.claude/skills/drawing-sprites/`). Its `preview.mjs` renders sprites zoomed and in-game beside the existing cast. Bosses are 32×32 in `src/art/bosses.js`. Don't judge pixel art from the strings alone.
+Sprites are 16×16 (32×32 for bosses) arrays of strings, one character per pixel, with a palette mapping characters to colors (`.` = transparent). Characters have 4 directions × 2 walk frames (left may mirror right). Shared colors live in `src/art/palette.js`. For any sprite work, use the `drawing-sprites` skill (`.claude/skills/drawing-sprites/`). Its `preview.mjs` renders sprites zoomed and in-game beside the existing cast. Bosses live in `src/art/bosses.js`. Don't judge pixel art from the strings alone.
 
 ## Verification
 

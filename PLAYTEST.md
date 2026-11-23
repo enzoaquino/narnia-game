@@ -36,6 +36,7 @@ Run through the general checks and the section for any room you changed. Serve l
 - [ ] Below half health the wind-up is shorter and the charge faster.
 - [ ] When beaten he runs off, fading away. Only then Lucy says "Maugrim ran away! And he dropped a key..." and a key lies where he stood. Tumnus's line changes.
 - [ ] Walking onto the key picks it up (key shows in the HUD). No contact damage from him while he flees.
+- [ ] Beat Maugrim right next to the gate and walk straight through: he still finishes running off and Lucy's line still shows.
 - [ ] Touching the gate without the key does nothing; with the key it opens and the room ends.
 - [ ] Losing all hearts shows "Ouch! Try again..." and restarts the room: Maugrim is back asleep at full health, and Lucy has only the weapons she entered with.
 

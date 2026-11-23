@@ -229,3 +229,43 @@ test('playing again after winning starts with just the dagger', () => {
   v.update(STEP, press('attack'));
   assert.deepEqual(game.loadout, { weapons: ['dagger'], weapon: 'dagger' });
 });
+
+test('after a defeat the room restarts from the entry loadout, not the default or what was picked up', () => {
+  const game = fakeGame();
+  game.loadout = { weapons: ['dagger', 'sword'], weapon: 'sword' };
+  const play = new PlayScene(game, 0);
+  play.room.player.addWeapon('bow');
+  play.room.player.hurt(99, 0, 0);
+  play.update(STEP, NONE);
+  run(Math.ceil(DEATH_PAUSE / STEP) + 1, () => play.update(STEP, NONE));
+  assert.deepEqual(play.room.player.weapons, ['dagger', 'sword']);
+  assert.equal(play.room.player.weapon, 'sword');
+});
+
+test('opening the exit while a boss flees still shows his line before the next room', () => {
+  const game = fakeGame({
+    rooms: [testRoomDef({ map: bigMap(20, 12), entities: [{ type: 'maugrim', x: 10, y: 5 }], hooks: { onBossDefeated: (r) => r.say('Lucy', ['He ran!']) } }), testRoomDef({ id: 'b' })],
+  });
+  const play = new PlayScene(game, 0);
+  const pushed = [];
+  play.stack = { push: (s) => pushed.push(s) };
+  const boss = play.room.enemies[0];
+  const p = play.room.player;
+  p.facing = 'right';
+  p.x = boss.x - p.w - 2;
+  p.y = boss.y + 4;
+  boss.health = 1;
+  play.update(STEP, press('attack'));
+  assert.equal(boss.defeated, true);
+  assert.equal(game.calls.length, 0);
+  // The door opens while he is still running off.
+  play.room.exitOpen = true;
+  play.room.exitTimer = 0.1;
+  run(Math.ceil(BOSSES.maugrim.fleeTime / STEP) + 5, () => {
+    if (!game.calls.length) play.update(STEP, NONE);
+    if (game.calls.length) assert.equal(pushed.length, 1, 'line shown before the room changed');
+  });
+  assert.equal(pushed.length, 1);
+  assert.ok(pushed[0] instanceof DialogueScene);
+  assert.deepEqual(game.calls, [['start', 1]]);
+});

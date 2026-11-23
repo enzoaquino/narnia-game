@@ -157,3 +157,17 @@ test('Maugrim draws the right sprite for his facing, offset to his box', () => {
   const [s] = b.sprites();
   assert.deepEqual(s, { name: 'maugrim_down_0', x: b.x - M.spriteOffset.x, y: b.y - M.spriteOffset.y, alpha: 1 });
 });
+
+test('the dizzy stars centre over the boss when the config has no starsX', () => {
+  const b = bossAt();
+  b.state = 'stunned';
+  const saved = M.starsX;
+  delete M.starsX;
+  try {
+    const stars = b.sprites().find((s) => s.name === 'stars');
+    const body = b.sprites()[0];
+    assert.equal(stars.x - body.x, (2 * TILE - 8) / 2);
+  } finally {
+    M.starsX = saved;
+  }
+});

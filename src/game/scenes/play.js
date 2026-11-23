@@ -39,7 +39,9 @@ export class PlayScene {
     this.game.canSwitchWeapon = this.room.player.weapons.length > 1;
 
     // Lucy's line waits until a beaten boss has run off, so the player sees him go.
-    const talk = this.room.enemyFleeing() ? null : this.room.takeDialogue();
+    // Once the room is done the wait is over: queued dialogue always shows before moving on.
+    const wait = this.room.enemyFleeing() && !this.room.completed;
+    const talk = wait ? null : this.room.takeDialogue();
     if (talk) {
       this.stack.push(new DialogueScene(talk.speaker, talk.lines, talk.onDone));
       return;

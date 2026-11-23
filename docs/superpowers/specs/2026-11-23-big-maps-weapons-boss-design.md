@@ -1,7 +1,7 @@
 # Big Maps, Weapons and Bosses — Design
 
 **Date:** 2026-11-23
-**Status:** Approved in conversation; written spec pending review
+**Status:** Implemented (2026-11-23)
 **Extends:** `2026-11-22-narnia-engine-design.md` (the engine spec). When this
 work lands, the engine spec is updated to match. This file records the design
 and the reasons for it.
@@ -145,7 +145,13 @@ Every melee attack time stays shorter than `WOLF.hurtTime` (0.3 s), so one swing
 - Entries: `wolf` (1×1) and `maugrim` (2×2, boss).
 - `roomdef.js` builds `ENTITY_TYPES` from this table plus `npc`, `key`, `heart`, `sword` and `bow`.
 - Validation checks that every tile of an enemy's footprint is inside the map and not solid.
-- `Room.spawn` and `drawRoom` look enemies up in the table. `drawRoom` draws every enemy the same way, from `spriteName()` and a sprite offset, so adding an enemy type means no new drawing code.
+- `Room.spawn` and `drawRoom` look enemies up in the table. `drawRoom` draws every enemy the same way, from `sprites()` (a list of name, position and alpha), so adding an enemy type means no new drawing code.
+
+**Rulings made during implementation**
+- A hit wakes a sleeping boss (the health bar appears).
+- Bosses ignore knockback.
+- Dialogue queued when a boss is beaten waits until he has finished running off, so the player sees him go. Once the room is complete, queued dialogue always shows before the next room starts, and the boss keeps fleeing while the exit door opens.
+- The dizzy stars are placed per facing (`starsX`); a boss config without `starsX` centres them.
 
 **`Boss` class** (`src/game/boss.js`), configured by `BOSSES.maugrim` in `config.js`
 
