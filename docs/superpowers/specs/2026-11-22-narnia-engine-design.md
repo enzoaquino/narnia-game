@@ -32,7 +32,6 @@ added later as data files once the outline arrives.
 - Rooms 2–5 content.
 - Gamepad support.
 - Sound and music.
-- Scrolling maps, multi-screen rooms.
 - Multiple playable characters.
 
 ## Key Decisions
@@ -49,7 +48,9 @@ added later as data files once the outline arrives.
 ## Gameplay
 
 ### Screen
-- Room fills the screen: **16 × 11 tiles**, each tile **16 × 16 px**.
+- Rooms are **16 × 11 tiles** (one screen) *or larger, up to 64 × 44*; each tile is **16 × 16 px**.
+  The camera follows Lucy (clamped to the map, whole pixels), and the 256 × 176
+  play area is clipped under the HUD, so nothing draws over it.
 - Native resolution 256 × 176 for the room, plus a **16 px HUD strip** on
   top → 256 × 192 total. Scaled up by the largest integer factor (in device
   pixels) that fits the space left for the game, minimum 2×, with image smoothing
@@ -183,6 +184,7 @@ src/
     dialogue.js                paginate, DialogueScene
     hud.js                     heartStates, drawHud
     roomview.js                drawRoom
+    camera.js                  cameraFor
     scenes/title.js            TitleScene
     scenes/play.js             PlayScene
     scenes/victory.js          VictoryScene
@@ -224,7 +226,7 @@ can be tested in Node without a browser.
 export default {
   id: "lantern-waste",
   name: "Lantern Waste",
-  map: [            // exactly 11 rows × 16 columns
+  map: [            // 11–44 rows × 16–64 columns, all rows the same length
     "TTTTTTTWTTTTTTTT",
     "T..............T",
     // ...
@@ -269,7 +271,7 @@ Entity positions are in tile coordinates.
 are added here or as new entity types.
 
 ### Validation (on room load)
-- Map is exactly 11 rows of 16 characters.
+- Map is 11–44 strings of 16–64 characters, all the same length.
 - Every character is in the legend.
 - Exactly one entrance and exactly one exit.
 - Entity types are known; entity positions are inside the map and not on

@@ -21,9 +21,9 @@ Run through the general checks and the section for any room you changed. Serve l
 ## Room 1: Lantern Waste
 - [ ] Lucy's intro line plays on entry (and not again after a retry).
 - [ ] Lucy starts below the wardrobe, facing down.
-- [ ] Walk along every wall and tree: no walking through anything, no getting stuck on corners.
+- [ ] Walk to all four corners of the map: the view scrolls smoothly, stops at the map edges, never shows past them, and nothing draws over the HUD.
 - [ ] Mr. Tumnus faces Lucy when she's near; E next to him plays his warning.
-- [ ] Three wolves wander, chase when close, take 2 hits, sometimes drop a heart.
+- [ ] Five wolves wander, chase when close, take 2 hits, sometimes drop a heart.
 - [ ] Touching a wolf costs half a heart with knockback and a short flicker.
 - [ ] After all wolves are gone, Tumnus thanks Lucy and the key appears in the HUD.
 - [ ] Touching the gate without the key does nothing; with the key it opens and the room ends.

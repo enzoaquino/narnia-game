@@ -50,7 +50,7 @@ source ~/.nvm/nvm.sh && nvm use 24 >/dev/null && node --test
 ## Add a room
 
 1. Copy `src/rooms/room1-lantern-waste.js` to `src/rooms/room2-<name>.js`.
-2. Draw the map with characters: 11 rows of 16. `W` is the entrance, `X` is the locked exit, `T` a tree, `R` a rock, `L` a lamp-post, `.` snow, `,` path.
+2. Draw the map with characters: 11 to 44 rows of 16 to 64 characters, all the same length (one screen is 16×11; bigger maps scroll). `W` is the entrance, `X` is the locked exit, `T` a tree, `R` a rock, `L` a lamp-post, `.` snow, `,` path.
 3. List the characters and enemies in `entities`, and add rules in `hooks`. For example, `onEnemiesCleared` can give the key.
 4. Import the room in `src/rooms/index.js` and add it to `ROOMS`.
 5. Add the new file to `MODULES` in `index.html` (the tests remind you if you forget).

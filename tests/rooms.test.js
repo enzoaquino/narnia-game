@@ -33,7 +33,7 @@ test('every room only uses sprites that exist', () => {
 test('Lantern Waste can be completed', () => {
   const room = new Room(lanternWaste, { rng: () => 0.99 });
   assert.equal(room.takeDialogue().speaker, 'Lucy');
-  assert.equal(room.enemies.length, 3);
+  assert.equal(room.enemies.length, 5);
 
   for (const w of room.enemies) w.dead = true;
   room.update(STEP, NONE); // fires onEnemiesCleared
@@ -48,8 +48,8 @@ test('Lantern Waste can be completed', () => {
   talk.onDone();
   assert.equal(p.hasKey, true);
 
-  p.x = 8 * TILE + 2; // tile above the exit at (8, 10)
-  p.y = 9 * TILE + 2;
+  p.x = 24 * TILE + 2; // tile above the exit at (24, 21)
+  p.y = 20 * TILE + 2;
   run(10, () => room.update(STEP, fakeInput({ down: ['down'] })));
   run(Math.ceil(DOOR_OPEN_TIME / STEP) + 1, () => room.update(STEP, NONE));
   assert.equal(room.completed, true);

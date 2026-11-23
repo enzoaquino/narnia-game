@@ -35,12 +35,12 @@ source ~/.nvm/nvm.sh && nvm use 24 >/dev/null && node --test
 - **Only `src/engine/renderer.js`, `src/engine/sprites.js` and `src/engine/touch.js` touch the canvas/DOM; only `src/engine/input.js` touches keyboard events and only `touch.js` touches pointer/touch events.** Everything else (collision, entities, room logic, validation, sprite *parsing*) is plain JS on plain data, so it runs in Node tests. Keep it that way. If game logic needs to draw, add a renderer helper.
 - `src/engine/` is game-agnostic plumbing. `src/game/` is gameplay: entities, scenes, room runtime. `src/art/` holds sprite data only. `src/rooms/` holds room definitions only.
 - Tunable numbers (speeds, timings, sizes, damage) live in `src/config.js`, not inline.
-- Grid: 16×16 px tiles, 16×11 tile rooms, 16 px HUD strip on top (256×192 native), scaled up by an integer factor with smoothing off.
+- Grid: 16×16 px tiles; maps from 16×11 (one screen) up to 64×44 tiles; the camera follows Lucy; 16 px HUD on top (256×192 native), scaled up by an integer factor with smoothing off.
 - Rooms are validated on load: size, legend, exactly one entrance and one exit, entities on non-solid tiles. A bad room shows a readable error on the canvas, never a blank screen. Keep validation in step when adding tile or entity types.
 
 ## Rooms
 
-Each room is one module in `src/rooms/` exporting `{ id, name, map, legend?, entities, hooks }`. The map is 11 strings of 16 characters. Entity positions are in **tile** coordinates. Per-room rules live in hooks (`onEnter`, `onEnemiesCleared`, …) that use the room API (`room.npc(id)`, `room.giveKey()`, `room.spawn()`, `room.say()`, …). The full format and default tile legend are in the spec.
+Each room is one module in `src/rooms/` exporting `{ id, name, map, legend?, entities, hooks }`. The map is 11–44 strings of 16–64 characters (all the same length). Entity positions are in **tile** coordinates. Per-room rules live in hooks (`onEnter`, `onEnemiesCleared`, …) that use the room API (`room.npc(id)`, `room.giveKey()`, `room.spawn()`, `room.say()`, …). The full format and default tile legend are in the spec.
 
 When a room needs something new, prefer adding a hook, a room-API method, or a new entity type over special-casing that room in engine code.
 
