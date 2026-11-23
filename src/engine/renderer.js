@@ -92,6 +92,19 @@ export class Renderer {
     }
   }
 
+  /** Draw with everything outside the rectangle cut off (e.g. the play area under the HUD). */
+  withClip(x, y, w, h, draw) {
+    this.ctx.save();
+    this.ctx.beginPath();
+    this.ctx.rect(x, y, w, h);
+    this.ctx.clip();
+    try {
+      draw();
+    } finally {
+      this.ctx.restore();
+    }
+  }
+
   /** Full-screen, readable error message (used instead of a blank canvas). */
   error(err) {
     this.lastError = err;

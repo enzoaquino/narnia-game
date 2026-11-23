@@ -1,5 +1,6 @@
-import { HUD_HEIGHT, DEATH_PAUSE, VIEW_WIDTH, VIEW_HEIGHT } from '../../config.js';
+import { HUD_HEIGHT, DEATH_PAUSE, VIEW_WIDTH, VIEW_HEIGHT, PLAY_HEIGHT } from '../../config.js';
 import { Room } from '../room.js';
+import { cameraFor } from '../camera.js';
 import { DialogueScene } from '../dialogue.js';
 import { drawRoom } from '../roomview.js';
 import { drawHud } from '../hud.js';
@@ -46,10 +47,19 @@ export class PlayScene {
     }
   }
 
+  /** The view's top-left corner in the world, following Lucy. */
+  camera() {
+    const c = this.room.player.center();
+    return cameraFor(c.x, c.y, this.room.width, this.room.height, VIEW_WIDTH, PLAY_HEIGHT);
+  }
+
   render(r) {
     r.clear('#000000');
+    const camera = this.camera();
+    r.withClip(0, HUD_HEIGHT, VIEW_WIDTH, PLAY_HEIGHT, () => {
+      r.withOffset(0, HUD_HEIGHT, () => drawRoom(r, this.room, camera));
+    });
     drawHud(r, this.room);
-    r.withOffset(0, HUD_HEIGHT, () => drawRoom(r, this.room));
     if (this.deathTimer > 0) {
       r.rect(0, 0, VIEW_WIDTH, VIEW_HEIGHT, 'rgba(120, 0, 20, 0.45)');
       r.text('The wolves got you! Try again...', VIEW_WIDTH / 2, VIEW_HEIGHT / 2 - 4, { align: 'center', bold: true });

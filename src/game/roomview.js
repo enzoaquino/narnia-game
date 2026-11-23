@@ -1,23 +1,37 @@
-import { TILE, PLAYER, WOLF } from '../config.js';
+import { TILE, PLAYER, WOLF, VIEW_WIDTH, PLAY_HEIGHT } from '../config.js';
+import { overlaps } from '../engine/collision.js';
 
-/** Draw tiles, then everything that moves, back to front by the bottom of each box. */
-export function drawRoom(r, room) {
-  room.tiles.forEach((row, rowIndex) => {
-    row.forEach((tile, col) => {
-      const x = col * TILE;
-      const y = rowIndex * TILE;
-      r.sprite('snow', x, y);
-      if (tile !== 'snow') r.sprite(tile, x, y);
-    });
+/**
+ * Draw the part of the room inside the view: tiles, then everything that moves,
+ * back to front by the bottom of each box. `camera` is the view's top-left in world pixels.
+ */
+export function drawRoom(r, room, camera = { x: 0, y: 0 }) {
+  const c0 = Math.max(0, Math.floor(camera.x / TILE));
+  const c1 = Math.min(room.cols - 1, Math.floor((camera.x + VIEW_WIDTH - 1) / TILE));
+  const r0 = Math.max(0, Math.floor(camera.y / TILE));
+  const r1 = Math.min(room.rows - 1, Math.floor((camera.y + PLAY_HEIGHT - 1) / TILE));
+  // Sprites can stick out of their boxes, so keep things up to a tile outside the view.
+  const view = { x: camera.x - TILE, y: camera.y - TILE, w: VIEW_WIDTH + 2 * TILE, h: PLAY_HEIGHT + 2 * TILE };
+  const inView = (box) => overlaps(box, view);
+
+  // 0 - x rather than -x: -0 would fail deep-equal checks on offsets.
+  r.withOffset(0 - camera.x, 0 - camera.y, () => {
+    for (let row = r0; row <= r1; row++) {
+      for (let col = c0; col <= c1; col++) {
+        const tile = room.tiles[row][col];
+        r.sprite('snow', col * TILE, row * TILE);
+        if (tile !== 'snow') r.sprite(tile, col * TILE, row * TILE);
+      }
+    }
+
+    const drawables = [
+      ...room.pickups.filter(inView).map((i) => ({ bottom: i.y + i.h, draw: () => r.sprite(i.spriteName(), i.x, i.y) })),
+      ...room.npcs.filter(inView).map((n) => ({ bottom: n.y + n.h, draw: () => r.sprite(n.spriteName(), n.x, n.y) })),
+      ...room.enemies.filter(inView).map((e) => ({ bottom: e.y + e.h, draw: () => drawWolf(r, e) })),
+      { bottom: room.player.y + room.player.h, draw: () => drawPlayer(r, room.player) },
+    ];
+    drawables.sort((a, b) => a.bottom - b.bottom).forEach((d) => d.draw());
   });
-
-  const drawables = [
-    ...room.pickups.map((i) => ({ bottom: i.y + i.h, draw: () => r.sprite(i.spriteName(), i.x, i.y) })),
-    ...room.npcs.map((n) => ({ bottom: n.y + n.h, draw: () => r.sprite(n.spriteName(), n.x, n.y) })),
-    ...room.enemies.map((e) => ({ bottom: e.y + e.h, draw: () => drawWolf(r, e) })),
-    { bottom: room.player.y + room.player.h, draw: () => drawPlayer(r, room.player) },
-  ];
-  drawables.sort((a, b) => a.bottom - b.bottom).forEach((d) => d.draw());
 }
 
 function drawWolf(r, wolf) {

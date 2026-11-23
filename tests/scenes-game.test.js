@@ -5,7 +5,7 @@ import { PlayScene } from '../src/game/scenes/play.js';
 import { VictoryScene } from '../src/game/scenes/victory.js';
 import { DialogueScene } from '../src/game/dialogue.js';
 import { STEP, DEATH_PAUSE, PLAYER } from '../src/config.js';
-import { testRoomDef, fakeInput, run } from './helpers.js';
+import { testRoomDef, fakeInput, run, bigMap } from './helpers.js';
 
 const NONE = fakeInput();
 const press = (...pressed) => fakeInput({ pressed });
@@ -139,4 +139,14 @@ test('victory hint follows the input in use', () => {
   assert.ok(textsOf(new VictoryScene(game)).includes('Press Space to play again'));
   game.touch = true;
   assert.ok(textsOf(new VictoryScene(game)).includes('Tap Sword to play again'));
+});
+
+test('the play scene camera follows Lucy on big maps', () => {
+  const game = fakeGame({ rooms: [testRoomDef({ map: bigMap(40, 30) })] });
+  const play = new PlayScene(game, 0);
+  assert.deepEqual(play.camera(), { x: 0, y: 0 });
+  const p = play.room.player;
+  p.x = 320 - p.w / 2;
+  p.y = 240 - p.h / 2;
+  assert.deepEqual(play.camera(), { x: 192, y: 152 });
 });
