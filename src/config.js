@@ -74,3 +74,33 @@ export const WEAPONS = {
     arrowStart: 8, // px from Lucy's centre to where the arrow appears
   },
 };
+
+// Bosses: one entry per boss, used by src/game/boss.js. The 32x32 sprite covers a 2x2-tile footprint.
+export const BOSSES = {
+  maugrim: {
+    name: 'Maugrim',
+    sprite: 'maugrim',
+    footprint: { cols: 2, rows: 2 },
+    box: { w: 28, h: 24 }, // centred, feet on the bottom of the footprint
+    spriteOffset: { x: 2, y: 8 },
+    health: 12,
+    damage: 2, // one full heart
+    hurtTime: 0.35,
+    wakeRadius: 96,
+    stalkSpeed: 30,
+    stalkMinTime: 1.5,
+    stalkMaxTime: 2.5,
+    windupTime: 0.7,
+    windupTimePhase2: 0.45,
+    chargeSpeed: 140,
+    chargeSpeedPhase2: 180,
+    chargeMaxTime: 1.2,
+    stunTime: 1.0,
+    recoverTime: 0.4,
+    fleeSpeed: 90,
+    fleeTime: 0.8,
+    shake: 1, // px the wind-up wobbles left and right
+    walkFrameTime: 0.2,
+  },
+};
+export const BOSS_BAR = { height: 12, barX: 70, barWidth: 176, barHeight: 4 }; // strip under the HUD

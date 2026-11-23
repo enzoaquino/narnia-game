@@ -78,9 +78,13 @@ export function validateRoomDef(def) {
       errors.push(`${label}: unknown entity type "${e.type}"`);
       return;
     }
-    const inside = Number.isInteger(e.x) && Number.isInteger(e.y) && e.x >= 0 && e.x < width && e.y >= 0 && e.y < rowCount;
+    const fp = ENEMY_TYPES[e.type]?.footprint ?? { cols: 1, rows: 1 };
+    const cells = [];
+    for (let dy = 0; dy < fp.rows; dy++) for (let dx = 0; dx < fp.cols; dx++) cells.push([e.x + dx, e.y + dy]);
+    const inside = Number.isInteger(e.x) && Number.isInteger(e.y) &&
+      cells.every(([x, y]) => x >= 0 && x < width && y >= 0 && y < rowCount);
     if (!inside) errors.push(`${label} at ${e.x},${e.y} is outside the map`);
-    else if (legend[map[e.y][e.x]]?.solid ?? true) errors.push(`${label} at ${e.x},${e.y} is on a solid tile`);
+    else if (cells.some(([x, y]) => legend[map[y][x]]?.solid ?? true)) errors.push(`${label} at ${e.x},${e.y} is on a solid tile`);
     if (e.type === 'npc') {
       if (!e.id) errors.push(`${label} needs an id`);
       else if (npcIds.has(e.id)) errors.push(`${label}: duplicate NPC id "${e.id}"`);

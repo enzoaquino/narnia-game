@@ -1,6 +1,7 @@
-import { TILE, WOLF } from '../config.js';
+import { TILE, WOLF, BOSSES } from '../config.js';
 import { moveAndSlide } from '../engine/collision.js';
 import { facingFromVector } from './direction.js';
+import { Boss } from './boss.js';
 
 const WANDER_DIRS = [
   { x: 0, y: 0 },
@@ -139,4 +140,5 @@ export class Wolf {
  */
 export const ENEMY_TYPES = {
   wolf: { create: (col, row, rng) => Wolf.atTile(col, row, rng), footprint: { cols: 1, rows: 1 }, heartDropChance: WOLF.heartDropChance, boss: false },
+  maugrim: { create: (col, row, rng) => Boss.atTile('maugrim', col, row, rng), footprint: BOSSES.maugrim.footprint, heartDropChance: 0, boss: true },
 };

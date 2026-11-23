@@ -116,3 +116,11 @@ test('sword and bow pickups are valid entities', () => {
 test('entity types include every registered enemy, NPCs and items', () => {
   for (const t of ['npc', 'key', 'heart', 'sword', 'bow', 'wolf']) assert.ok(ENTITY_TYPES.includes(t), t);
 });
+
+test('a boss needs its whole 2x2 footprint inside the map and on open floor', () => {
+  const map = bigMap(20, 12);
+  assert.deepEqual(validateRoomDef(testRoomDef({ map, entities: [{ type: 'maugrim', x: 5, y: 5 }] })), []);
+  assert.match(validateRoomDef(testRoomDef({ map, entities: [{ type: 'maugrim', x: 18, y: 5 }] })).join(), /on a solid tile/);
+  assert.match(validateRoomDef(testRoomDef({ map, entities: [{ type: 'maugrim', x: 19, y: 5 }] })).join(), /outside the map|on a solid tile/);
+  assert.match(validateRoomDef(testRoomDef({ map, entities: [{ type: 'maugrim', x: 5, y: 11 }] })).join(), /outside the map/);
+});
