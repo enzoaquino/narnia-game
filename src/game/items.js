@@ -1,6 +1,6 @@
-import { TILE, PICKUP_SIZE, HEART_HEAL } from '../config.js';
+import { TILE, PICKUP_SIZE, HEART_HEAL, WEAPONS } from '../config.js';
 
-/** Something the player collects by touching it: 'key' or 'heart'. */
+/** Something the player collects by touching it: 'key', 'heart', or a weapon ('sword', 'bow'). */
 export class Pickup {
   constructor(kind, x, y) {
     this.kind = kind;
@@ -22,11 +22,14 @@ export class Pickup {
 
   applyTo(player) {
     if (this.kind === 'key') player.hasKey = true;
-    if (this.kind === 'heart') player.heal(HEART_HEAL);
+    else if (this.kind === 'heart') player.heal(HEART_HEAL);
+    else if (WEAPONS[this.kind]) player.addWeapon(this.kind);
     this.taken = true;
   }
 
   spriteName() {
-    return this.kind === 'key' ? 'key' : 'heart_full';
+    if (this.kind === 'key') return 'key';
+    if (this.kind === 'heart') return 'heart_full';
+    return `icon_${this.kind}`;
   }
 }

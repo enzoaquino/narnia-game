@@ -35,3 +35,12 @@ test('a heart heals HEART_HEAL, capped at max health', () => {
   assert.equal(h.taken, true);
   assert.equal(h.spriteName(), 'heart_full');
 });
+
+test('a weapon pickup gives and equips that weapon, shown by its icon', () => {
+  const p = Player.atTile(1, 1);
+  const bow = Pickup.atTile('bow', 1, 1);
+  assert.equal(bow.spriteName(), 'icon_bow');
+  bow.applyTo(p);
+  assert.deepEqual([p.weapons, p.weapon, bow.taken], [['dagger', 'bow'], 'bow', true]);
+  assert.equal(Pickup.atTile('sword', 1, 1).spriteName(), 'icon_sword');
+});

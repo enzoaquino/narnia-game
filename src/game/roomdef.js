@@ -11,7 +11,7 @@ export const DEFAULT_LEGEND = {
   X: { tile: 'door_locked', solid: true, role: 'exit' },
 };
 
-export const ENTITY_TYPES = ['npc', 'wolf', 'key', 'heart'];
+export const ENTITY_TYPES = ['npc', 'wolf', 'key', 'heart', 'sword', 'bow'];
 
 // Where the player appears next to the entrance: the first open neighbour in
 // this order, facing away from the entrance.

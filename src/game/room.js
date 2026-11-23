@@ -61,6 +61,8 @@ export class Room {
         break;
       case 'key':
       case 'heart':
+      case 'sword':
+      case 'bow':
         this.pickups.push(Pickup.atTile(e.type, e.x, e.y));
         break;
       default:
@@ -76,6 +78,10 @@ export class Room {
 
   giveKey() {
     this.player.hasKey = true;
+  }
+
+  giveWeapon(kind) {
+    this.player.addWeapon(kind);
   }
 
   enemiesRemaining() {

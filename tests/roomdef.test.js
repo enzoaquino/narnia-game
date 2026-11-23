@@ -108,3 +108,7 @@ test('parseRoomDef throws a RoomError listing every problem', () => {
     (err) => err instanceof RoomError && err.errors.length === 2 && /Test Room/.test(err.message),
   );
 });
+
+test('sword and bow pickups are valid entities', () => {
+  assert.deepEqual(validateRoomDef(testRoomDef({ entities: [{ type: 'sword', x: 3, y: 3 }, { type: 'bow', x: 4, y: 3 }] })), []);
+});

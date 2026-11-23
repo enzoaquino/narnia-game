@@ -216,3 +216,15 @@ test('an arrow that misses stops at the wall', () => {
   assert.equal(room.arrows.length, 0);
   assert.equal(wolf.health, 2);
 });
+
+test('walking onto a weapon pickup equips it', () => {
+  const room = new Room(testRoomDef({ entities: [{ type: 'sword', x: 7, y: 2 }] }));
+  run(20, () => room.update(STEP, hold('down')));
+  assert.equal(room.player.weapon, 'sword');
+  assert.equal(room.pickups.length, 0);
+});
+
+test('giveWeapon hands Lucy a weapon from a hook', () => {
+  const room = new Room(testRoomDef({ hooks: { onEnter: (r) => r.giveWeapon('bow') } }));
+  assert.deepEqual(room.player.weapons, ['dagger', 'bow']);
+});
