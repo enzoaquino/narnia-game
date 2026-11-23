@@ -1,6 +1,6 @@
 # Through the Wardrobe
 
-A small top-down adventure game based on *The Lion, the Witch and the Wardrobe*, made for a school project. The game is planned as five rooms, and Room 1 is built so far. Each room is a single screen with a locked exit you have to earn the key for.
+A small top-down adventure game based on *The Lion, the Witch and the Wardrobe*, made for a school project. The game is planned as five rooms, and Room 1 is built so far. Each room has a locked exit you have to earn the key for. A room can be bigger than one screen, in which case the view scrolls; one screen is the smallest size.
 
 ## Play it locally
 
@@ -17,7 +17,8 @@ Then open <http://localhost:8000>. The sprite preview page is at <http://localho
 | Action | Keys | Touch screen |
 |---|---|---|
 | Move | Arrow keys or WASD | D-pad (left) |
-| Sword | Space | Sword button (right) |
+| Attack | Space | Attack button (right) |
+| Switch weapon | Q | Swap button (right; appears once Lucy has two weapons) |
 | Talk / next line | E or Enter | Talk button (right) |
 | New game (title screen) | N | Talk |
 

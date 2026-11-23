@@ -58,3 +58,15 @@ test('Lantern Waste can be completed', () => {
 test('Lantern Waste only plays the intro on the first attempt', () => {
   assert.equal(new Room(lanternWaste, { attempt: 2 }).takeDialogue(), null);
 });
+
+test('Lantern Waste hides a sword on the path and a bow in a corner', () => {
+  const room = new Room(lanternWaste, { rng: () => 0.99 });
+  const at = (kind) => room.pickups.filter((i) => i.kind === kind).map((i) => [Math.floor(i.x / TILE), Math.floor(i.y / TILE)]);
+  assert.deepEqual(at('sword'), [[15, 10]]);
+  assert.deepEqual(at('bow'), [[29, 2]]);
+  const p = room.player;
+  p.x = 15 * TILE + 2;
+  p.y = 10 * TILE + 2;
+  room.update(STEP, NONE);
+  assert.equal(p.weapon, 'sword');
+});

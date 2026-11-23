@@ -19,7 +19,7 @@ added later as data files once the outline arrives.
 **In scope**
 - Reusable engine: game loop, input, rendering, sprites, collision, scenes,
   save, dialogue, HUD.
-- Core entity types: player, enemy (wolf), NPC, items (key, heart), doors.
+- Core entity types: player, enemy (wolf), NPC, items (key, heart, sword, bow), doors.
 - Room definition format and loader with validation.
 - Room 1 (Lantern Waste) as a placeholder.
 - Title screen and victory screen.
@@ -60,13 +60,14 @@ added later as data files once the outline arrives.
 | Action | Keys | Touch |
 |---|---|---|
 | Move | Arrow keys or WASD | D-pad |
-| Attack (sword) | Space | Sword button |
+| Attack (current weapon) | Space | Attack button |
+| Switch weapon | Q | Swap button (shown once Lucy has two or more weapons) |
 | Interact / advance dialogue | E or Enter | Talk button |
-| Start / confirm on title & victory screens | Space or Enter | Sword (or Talk) |
+| Start / confirm on title & victory screens | Space or Enter | Attack (or Talk) |
 | New game (title screen only) | N | Talk, when there is a save to continue |
 
 ### Touch controls
-- On-screen D-pad on the left and Sword/Talk buttons on the right, as HTML
+- On-screen D-pad on the left and Attack/Talk buttons on the right (plus Swap, once Lucy has two weapons), as HTML
   elements beside the canvas (markup and layout in `index.html`). Landscape:
   D-pad | game | buttons. Portrait: game on top, controls below.
 - Hidden until the device reports a coarse pointer or the screen is touched;
@@ -78,13 +79,29 @@ added later as data files once the outline arrives.
   once.
 - Touches feed the same `Input` as the keyboard via `Touch*` codes, so game
   logic doesn't know which was used. Only the title and victory screens check
-  the `touch` flag, to show touch wording ("Tap Sword to start").
+  the `touch` flag, to show touch wording ("Tap Attack to start").
 - Taps never scroll, zoom, select text or open the long-press menu.
+
+### Weapons
+Lucy starts with the dagger and switches with Q (or the Swap button); the HUD
+shows the held weapon's icon. Arrows are unlimited.
+
+| Weapon | Kind | Damage | Notes |
+|---|---|---|---|
+| Dagger | melee | 1 | short and quick; Lucy's starting weapon |
+| Sword | melee | 2 | reaches further; one hit per wolf |
+| Bow | ranged | 1 | arrows stop at walls and enemies and hit once |
+
+Numbers live in `WEAPONS` in `src/config.js`. `sword` and `bow` are pickup
+entity types; touching one calls `room.giveWeapon(kind)`, which adds it and
+equips it. The loadout carries between rooms and is saved as
+`{ roomIndex, weapons, weapon }`. Losing all hearts restores the weapons Lucy
+entered the room with, so anything picked up in the failed attempt is put back.
 
 ### Player (Lucy)
 - Moves in 4 directions at a fixed speed; diagonal input allowed, normalized
   so diagonal is not faster. Facing direction follows the last movement input.
-- Sword swing on Space: short-lived hitbox in front of the player in the
+- Attack on Space with the held weapon (see Weapons). A melee swing is a short-lived hitbox in front of the player in the
   facing direction (~0.25 s), with a short cooldown. Player stops moving
   during the swing.
 - **Health:** starts with 3 hearts (6 half-heart units). Enemy contact deals
@@ -136,7 +153,7 @@ added later as data files once the outline arrives.
   (clears save).
 
 ### Save
-- The index of the current room is saved to `localStorage` on entering each
+- `{ roomIndex, weapons, weapon }` is saved to `localStorage` on entering each
   room. Wrapped in try/catch; if storage is unavailable, the game still
   runs, it just won't remember progress.
 
@@ -146,7 +163,9 @@ added later as data files once the outline arrives.
   the middle. Trees and rocks form walls and obstacles.
 - **Mr. Tumnus** stands near the lamp-post. Initial dialogue warns Lucy that
   the White Witch's wolves are about.
-- **Two or three wolves** patrol the room.
+- **Five wolves** patrol the room.
+- A **sword** lies on the path at (15,10) and a **bow** is hidden in a tree nook at (29,2),
+  entered from the left through the gap at (26,2).
 - When all wolves are defeated (`onEnemiesCleared`), Tumnus's dialogue
   changes; when that dialogue finishes, he gives Lucy the key.
 - Touching the exit with the key moves on to the next room (or the victory
@@ -179,7 +198,9 @@ src/
     player.js                  Player
     enemies.js                 Wolf
     npc.js                     Npc
-    items.js                   Pickup (key, heart)
+    items.js                   Pickup (key, heart, sword, bow)
+    loadout.js                 starting loadout, sanitising a saved loadout
+    projectiles.js             arrows (fly, stop at walls and enemies, hit once)
     room.js                    Room runtime (entities, combat, hooks, exit)
     dialogue.js                paginate, DialogueScene
     hud.js                     heartStates, drawHud
@@ -267,7 +288,7 @@ Entity positions are in tile coordinates.
 
 **Room API available to hooks:** `room.npc(id)`, `room.giveKey()`,
 `room.spawn(entityDef)`, `room.enemiesRemaining()`, `room.player`,
-`room.say(speaker, lines)`. New engine capabilities needed by later rooms
+`room.say(speaker, lines)`, `room.giveWeapon(kind)`. New engine capabilities needed by later rooms
 are added here or as new entity types.
 
 ### Validation (on room load)

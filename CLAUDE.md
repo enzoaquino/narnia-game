@@ -14,7 +14,7 @@ A small top-down action-adventure game in the style of classic overhead Zelda, t
 - **No build step, no npm dependencies.** Plain HTML and JavaScript ES modules on a `<canvas>`. The repo root is deployed as-is to GitHub Pages. Don't add a `package.json`, bundler, TypeScript, or framework without asking first.
 - **Relative paths only** for modules and assets. The site is served from `username.github.io/<repo>/`, so a leading `/` breaks it.
 - **No external runtime requests.** No CDNs, fonts or analytics. Everything ships in the repo.
-- **Keyboard, plus touch on phones and tablets.** Arrows/WASD to move, Space to attack, E/Enter to interact; on touch screens an on-screen D-pad with Sword and Talk buttons (`src/engine/touch.js`). No gamepad or sound unless asked.
+- **Keyboard, plus touch on phones and tablets.** Arrows/WASD to move, Space to attack, Q to switch weapons, E/Enter to interact; on touch screens a D-pad with Attack, Talk and Swap buttons (`src/engine/touch.js`). No gamepad or sound unless asked.
 - **Content is for kids.** Keep text, combat and visuals gentle and age-appropriate.
 
 ## Commands

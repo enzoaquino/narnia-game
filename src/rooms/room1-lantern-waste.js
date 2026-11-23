@@ -41,7 +41,7 @@ export default {
       y: 4,
       dialogue: [
         'Oh! A Daughter of Eve, here in Narnia! I am Mr. Tumnus.',
-        "Careful! The White Witch's wolves are prowling these woods.",
+        "Careful! The White Witch's wolves are prowling these woods. They say a sword lies along the path.",
         'If you could chase them all away, I could show you the way on.',
       ],
     },
@@ -50,6 +50,8 @@ export default {
     { type: 'wolf', x: 20, y: 7 },
     { type: 'wolf', x: 15, y: 16 },
     { type: 'wolf', x: 28, y: 13 },
+    { type: 'sword', x: 15, y: 10 },
+    { type: 'bow', x: 29, y: 2 },
   ],
   hooks: {
     onEnter(room) {
