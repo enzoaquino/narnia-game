@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { Room } from '../src/game/room.js';
 import { RoomError } from '../src/game/roomdef.js';
 import { TILE, STEP, DOOR_OPEN_TIME, PLAYER } from '../src/config.js';
-import { TEST_MAP, testRoomDef, fakeInput, run } from './helpers.js';
+import { TEST_MAP, testRoomDef, fakeInput, run, bigMap } from './helpers.js';
 
 const NONE = fakeInput();
 const hold = (...down) => fakeInput({ down });
@@ -167,4 +167,14 @@ test('spawn adds wolves at runtime and re-arms onEnemiesCleared', () => {
   room.enemies[0].dead = true;
   room.update(STEP, NONE);
   assert.equal(cleared, 1);
+});
+
+test('a room knows its size in tiles and pixels', () => {
+  const small = new Room(testRoomDef());
+  assert.deepEqual([small.cols, small.rows, small.width, small.height], [16, 11, 256, 176]);
+  const big = new Room(testRoomDef({ map: bigMap(40, 30) }));
+  assert.deepEqual([big.cols, big.rows, big.width, big.height], [40, 30, 640, 480]);
+  assert.equal(big.isSolidAt(38, 5), false);
+  assert.equal(big.isSolidAt(39, 5), true);
+  assert.equal(big.isSolidAt(40, 5), true);
 });

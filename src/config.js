@@ -5,11 +5,13 @@ export const GAME_TITLE = 'Through the Wardrobe';
 export const GAME_SUBTITLE = 'A Narnia Adventure';
 
 export const TILE = 16;
-export const ROOM_COLS = 16;
-export const ROOM_ROWS = 11;
 export const HUD_HEIGHT = 16;
-export const VIEW_WIDTH = TILE * ROOM_COLS; // 256
-export const VIEW_HEIGHT = TILE * ROOM_ROWS + HUD_HEIGHT; // 192
+export const SCREEN_COLS = 16; // one screen of map; also the smallest map
+export const SCREEN_ROWS = 11;
+export const MAP_MAX = { cols: 64, rows: 44 }; // biggest map a room may use
+export const VIEW_WIDTH = TILE * SCREEN_COLS; // 256
+export const PLAY_HEIGHT = TILE * SCREEN_ROWS; // 176: the scrolling play area below the HUD
+export const VIEW_HEIGHT = PLAY_HEIGHT + HUD_HEIGHT; // 192
 export const MIN_SCALE = 2;
 
 export const STEP = 1 / 60; // fixed update timestep

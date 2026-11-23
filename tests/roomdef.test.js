@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateRoomDef, parseRoomDef, RoomError } from '../src/game/roomdef.js';
-import { TEST_MAP, testRoomDef, withRow } from './helpers.js';
+import { TEST_MAP, testRoomDef, withRow, bigMap } from './helpers.js';
 
 const npc = (extra = {}) => ({ type: 'npc', id: 'tumnus', sprite: 'tumnus', x: 2, y: 2, dialogue: ['Hi'], ...extra });
 
@@ -9,12 +9,27 @@ test('a valid room has no errors', () => {
   assert.deepEqual(validateRoomDef(testRoomDef({ entities: [npc(), { type: 'wolf', x: 10, y: 6 }] })), []);
 });
 
-test('the map must have 11 rows', () => {
-  assert.match(validateRoomDef(testRoomDef({ map: TEST_MAP.slice(1) })).join(), /must have 11 rows \(found 10\)/);
+test('the map must have 11 to 44 rows', () => {
+  assert.match(validateRoomDef(testRoomDef({ map: TEST_MAP.slice(1) })).join(), /must have 11 to 44 rows \(found 10\)/);
+  assert.match(validateRoomDef(testRoomDef({ map: bigMap(16, 45) })).join(), /must have 11 to 44 rows \(found 45\)/);
 });
 
-test('each row must have 16 characters', () => {
-  assert.match(validateRoomDef(testRoomDef({ map: withRow(TEST_MAP, 3, 'T...T') })).join(), /row 3 must have 16 characters \(found 5\)/);
+test('rows must be 16 to 64 characters and all the same length', () => {
+  assert.match(validateRoomDef(testRoomDef({ map: withRow(TEST_MAP, 3, 'T...T') })).join(), /row 3 must have 16 characters like row 0 \(found 5\)/);
+  assert.match(validateRoomDef(testRoomDef({ map: bigMap(65, 11) })).join(), /16 to 64 characters \(row 0 has 65\)/);
+  assert.match(validateRoomDef(testRoomDef({ map: bigMap(15, 11) })).join(), /16 to 64 characters \(row 0 has 15\)/);
+});
+
+test('maps bigger than the screen are valid', () => {
+  assert.deepEqual(validateRoomDef(testRoomDef({ map: bigMap(32, 22) })), []);
+  assert.deepEqual(validateRoomDef(testRoomDef({ map: bigMap(64, 44) })), []);
+});
+
+test('entity positions are checked against the real map size', () => {
+  const map = bigMap(32, 22);
+  assert.deepEqual(validateRoomDef(testRoomDef({ map, entities: [{ type: 'wolf', x: 30, y: 20 }] })), []);
+  assert.match(validateRoomDef(testRoomDef({ map, entities: [{ type: 'wolf', x: 32, y: 5 }] })).join(), /outside the map/);
+  assert.match(validateRoomDef(testRoomDef({ map, entities: [{ type: 'wolf', x: 5, y: 22 }] })).join(), /outside the map/);
 });
 
 test('unknown tile characters are reported with their position', () => {

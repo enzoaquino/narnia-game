@@ -17,6 +17,10 @@ export class Room {
     this.solid = grid.solid;
     this.entrance = grid.entrance;
     this.exit = grid.exit;
+    this.rows = this.tiles.length;
+    this.cols = this.tiles[0].length;
+    this.width = this.cols * TILE;
+    this.height = this.rows * TILE;
     this.player = Player.atTile(grid.spawn.col, grid.spawn.row, grid.spawn.facing);
     this.enemies = [];
     this.npcs = [];

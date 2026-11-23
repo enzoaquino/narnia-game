@@ -1,4 +1,4 @@
-import { ROOM_COLS, ROOM_ROWS } from '../config.js';
+import { SCREEN_COLS, SCREEN_ROWS, MAP_MAX } from '../config.js';
 
 // Map characters → tiles. Rooms may add or override entries via `legend`.
 export const DEFAULT_LEGEND = {
@@ -37,13 +37,19 @@ export function legendFor(def) {
 export function validateRoomDef(def) {
   const errors = [];
   const { map } = def;
-  if (!Array.isArray(map) || map.length !== ROOM_ROWS) {
-    errors.push(`map must have ${ROOM_ROWS} rows (found ${Array.isArray(map) ? map.length : 'none'})`);
+  const rowCount = Array.isArray(map) ? map.length : 0;
+  if (!Array.isArray(map) || rowCount < SCREEN_ROWS || rowCount > MAP_MAX.rows) {
+    errors.push(`map must have ${SCREEN_ROWS} to ${MAP_MAX.rows} rows (found ${Array.isArray(map) ? map.length : 'none'})`);
+    return errors;
+  }
+  const width = typeof map[0] === 'string' ? map[0].length : 0;
+  if (width < SCREEN_COLS || width > MAP_MAX.cols) {
+    errors.push(`map rows must have ${SCREEN_COLS} to ${MAP_MAX.cols} characters (row 0 has ${width})`);
     return errors;
   }
   map.forEach((row, r) => {
-    if (typeof row !== 'string' || row.length !== ROOM_COLS) {
-      errors.push(`row ${r} must have ${ROOM_COLS} characters (found ${row?.length ?? 0})`);
+    if (typeof row !== 'string' || row.length !== width) {
+      errors.push(`row ${r} must have ${width} characters like row 0 (found ${row?.length ?? 0})`);
     }
   });
   if (errors.length) return errors;
@@ -71,7 +77,7 @@ export function validateRoomDef(def) {
       errors.push(`${label}: unknown entity type "${e.type}"`);
       return;
     }
-    const inside = Number.isInteger(e.x) && Number.isInteger(e.y) && e.x >= 0 && e.x < ROOM_COLS && e.y >= 0 && e.y < ROOM_ROWS;
+    const inside = Number.isInteger(e.x) && Number.isInteger(e.y) && e.x >= 0 && e.x < width && e.y >= 0 && e.y < rowCount;
     if (!inside) errors.push(`${label} at ${e.x},${e.y} is outside the map`);
     else if (legend[map[e.y][e.x]]?.solid ?? true) errors.push(`${label} at ${e.x},${e.y} is on a solid tile`);
     if (e.type === 'npc') {

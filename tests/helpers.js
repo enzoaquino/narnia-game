@@ -44,3 +44,12 @@ export function testRoomDef(overrides = {}) {
 export function withRow(map, row, text) {
   return map.map((r, i) => (i === row ? text : r));
 }
+
+/** A valid map of any size: tree border, entrance at (2, 0), exit at (3, rows - 1), snow inside. */
+export function bigMap(cols, rows) {
+  return Array.from({ length: rows }, (_, r) => {
+    if (r === 0) return 'TTW' + 'T'.repeat(cols - 3);
+    if (r === rows - 1) return 'TTTX' + 'T'.repeat(cols - 4);
+    return 'T' + '.'.repeat(cols - 2) + 'T';
+  });
+}
