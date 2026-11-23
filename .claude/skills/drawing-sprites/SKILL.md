@@ -7,7 +7,7 @@ description: Use when adding or changing pixel-art sprites in this game (charact
 
 ## Overview
 
-Sprites are 16×16 string grids (one character per pixel, colors from `src/art/palette.js`). You cannot judge pixel art from the strings. **A sprite is done when it reads as the intended thing at game scale, next to the existing cast, and a viewer would name it without help.** "Recognizable but not perfect" or "a bit like a bear" means not done yet.
+Sprites are string grids (16×16 for most sprites, 32×32 for bosses), one character per pixel, with colors from `src/art/palette.js`. You cannot judge pixel art from the strings. **A sprite is done when it reads as the intended thing at game scale, next to the existing cast, and a viewer would name it without help.** "Recognizable but not perfect" or "a bit like a bear" means not done yet.
 
 ## The loop
 
@@ -33,6 +33,7 @@ Sprites are 16×16 string grids (one character per pixel, colors from `src/art/p
 | Thing | Rule |
 |---|---|
 | Characters | 16×16. Feet on row 15. Body in roughly the bottom 12 rows (collision box 12×12 at offset 2,4). |
+| Bosses | 32×32 in `src/art/bosses.js` (2×2-tile footprint). Paws on row 31. Same family look as the regular enemy, but bigger and with a clear "boss" mark. |
 | Directions | `_down`, `_up`, `_right`; make `_left` with `{ mirrorOf: '<name>_right' }`. |
 | Walkers (player, enemies) | Two frames per direction (`_0`, `_1`) whose legs differ. The tool warns if the frames are identical. |
 | NPCs | One frame per direction (`tumnus_down`). |
@@ -43,7 +44,7 @@ Sprites are 16×16 string grids (one character per pixel, colors from `src/art/p
 | Outline | `k` all the way around. Large areas of `s`, `S`, `w` or `B` disappear against the snow (a white apron vanishes; make it yellow). |
 | Tone | Friendly and kid-appropriate. Enemies look grumpy, not gory. |
 
-Sprites go in `src/art/characters.js`, `tiles.js` or `items.js`. Preview groups come from those files automatically.
+Sprites go in `src/art/characters.js`, `bosses.js`, `tiles.js` or `items.js`. Preview groups come from those files automatically.
 
 ## Common mistakes
 

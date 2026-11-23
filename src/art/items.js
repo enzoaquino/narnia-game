@@ -1,5 +1,6 @@
 // HUD and pickup items (8×8) and Lucy's weapons: sword (8×12 / 12×8), dagger (6×9 / 9×6),
-// bow (6×12 / 12×6), arrow (3×8 / 8×3) and 8×8 weapon icons.
+// bow (6×12 / 12×6), arrow (3×8 / 8×3), 8×8 weapon icons and the 8×8 dizzy stars
+// drawn over a stunned boss.
 export const ITEM_SPRITES = {
   heart_full: {
     rows: [
@@ -182,12 +183,24 @@ export const ITEM_SPRITES = {
     rows: [
       '.kkkk...',
       'kNoook..',
-      'kkR.kYk.',
+      '....kyk.',
       '...R.kok',
       '....R.ok',
       '.....Rok',
       '.....kNk',
       '.....kk.',
+    ],
+  },
+  stars: {
+    rows: [
+      '......k.',
+      '..k..kyk',
+      '.kyk..k.',
+      'kywyk...',
+      '.kyk....',
+      '..k..k..',
+      '....kyk.',
+      '.....k..',
     ],
   },
 };

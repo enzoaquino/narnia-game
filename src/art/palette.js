@@ -26,4 +26,6 @@ export const PALETTE = {
   q: '#5f6270', // wolf dark grey
   Q: '#8e919c', // wolf grey
   z: '#cfd2d8', // wolf light grey
+  c: '#454856', // charcoal (Maugrim's fur)
+  i: '#9fe3f7', // ice blue (Maugrim's collar)
 };

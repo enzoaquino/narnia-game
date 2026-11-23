@@ -74,6 +74,7 @@ for (const name of names) {
     const bottom = s.pixels.slice(15 * 16);
     if (bottom.every((px) => px === null)) notes.push('bottom row is empty: characters stand on row 15 (feet float)');
   }
+  if ((SPRITE_GROUPS.Bosses ?? []).includes(name) && (s.width !== 32 || s.height !== 32)) notes.push('bosses must be 32x32; count the rows and columns');
   const kind = def.mirrorOf ? ` (mirror of ${def.mirrorOf})` : def.flipOf ? ` (flip of ${def.flipOf})` : '';
   console.log(`ok     ${name} ${s.width}x${s.height}${kind}${notes.length ? '\n         - ' + notes.join('\n         - ') : ''}`);
 }
@@ -135,19 +136,24 @@ const PAGE = `<!doctype html><meta charset="utf-8"><title>preview</title>
   // 2. In-game look: actual 1x art scaled ${SCENE_ZOOM}x on a snow/path patch next to existing characters.
   const sceneRow = section('In the game at ' + SZ + 'x, beside existing art for scale (' + refs.join(', ') + ')');
   const cast = [...refs, ...names];
-  const cols = Math.max(4, cast.length + 2), rows = 3;
+  const span = (n) => Math.max(1, Math.ceil(cache.get(n).width / 16));
+  const cols = Math.max(4, cast.reduce((sum, n) => sum + span(n), 0) + 2);
+  // Each ground line (snow, then path) is as many tiles tall as the tallest sprite, so copies never overlap.
+  const tall = Math.max(1, ...cast.map((n) => Math.ceil(cache.get(n).height / 16)));
+  const rows = 1 + 2 * tall;
   const sc = el('canvas'); sc.width = cols * 16 * SZ; sc.height = rows * 16 * SZ;
   const sx = sc.getContext('2d'); sx.imageSmoothingEnabled = false;
   for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++)
-    sx.drawImage(cache.get(r === 2 ? 'path' : 'snow'), c * 16 * SZ, r * 16 * SZ, 16 * SZ, 16 * SZ);
-  cast.forEach((n, i) => {
+    sx.drawImage(cache.get(r > tall ? 'path' : 'snow'), c * 16 * SZ, r * 16 * SZ, 16 * SZ, 16 * SZ);
+  let col = 1;
+  cast.forEach((n) => {
     const img = cache.get(n);
-    // Characters stand on row 1 (snow); everything else sits centred in its tile.
-    const ox = (i + 1) * 16 * SZ + (16 - img.width) / 2 * SZ;
-    const oy = 1 * 16 * SZ + (16 - img.height) / (img.height === 16 ? 1 : 2) * SZ;
-    sx.drawImage(img, ox, oy, img.width * SZ, img.height * SZ);
-    const img2 = img; // same sprite again on the trodden path row
-    sx.drawImage(img2, ox, 2 * 16 * SZ + (16 - img.height) / (img.height === 16 ? 1 : 2) * SZ, img.width * SZ, img.height * SZ);
+    const cells = span(n);
+    // Characters and bosses stand on the bottom of the snow line and the path line; small items sit centred.
+    const ox = col * 16 * SZ + (cells * 16 - img.width) / 2 * SZ;
+    const lift = img.height >= 16 ? 16 - img.height : (16 - img.height) / 2;
+    for (const row of [tall, 2 * tall]) sx.drawImage(img, ox, (row * 16 + lift) * SZ, img.width * SZ, img.height * SZ);
+    col += cells;
   });
   const sf = el('figure'); sf.append(sc); sceneRow.append(sf);
   window.__done = true;

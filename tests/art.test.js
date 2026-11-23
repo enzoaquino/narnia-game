@@ -19,7 +19,8 @@ const REQUIRED = {
   '12x6': ['bow_up', 'bow_down'],
   '8x3': ['arrow_right', 'arrow_left'],
   '3x8': ['arrow_up', 'arrow_down'],
-  '8x8': ['heart_full', 'heart_half', 'heart_empty', 'key', 'icon_dagger', 'icon_sword', 'icon_bow'],
+  '8x8': ['heart_full', 'heart_half', 'heart_empty', 'key', 'icon_dagger', 'icon_sword', 'icon_bow', 'stars'],
+  '32x32': ['maugrim_down_0', 'maugrim_down_1', 'maugrim_up_0', 'maugrim_up_1', 'maugrim_right_0', 'maugrim_right_1', 'maugrim_left_0', 'maugrim_left_1'],
 };
 
 for (const [size, names] of Object.entries(REQUIRED)) {
