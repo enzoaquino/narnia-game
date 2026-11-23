@@ -36,7 +36,7 @@ test('sliding past the edge of the pad keeps the direction', () => {
 test('touch codes drive the same actions as the keyboard', () => {
   const input = new Input();
   input.keyDown(TOUCH_CODES.up);
-  input.keyDown(TOUCH_CODES.sword);
+  input.keyDown(TOUCH_CODES.attack);
   assert.ok(input.isDown('up'));
   assert.ok(input.wasPressed('attack'));
   input.keyDown(TOUCH_CODES.talk);
@@ -47,4 +47,10 @@ test('touch codes drive the same actions as the keyboard', () => {
     input.keyDown(TOUCH_CODES[dir]);
     assert.ok(input.isDown(dir), dir);
   }
+});
+
+test('the Swap button switches weapons', () => {
+  const input = new Input();
+  input.keyDown(TOUCH_CODES.swap);
+  assert.ok(input.wasPressed('switchWeapon'));
 });

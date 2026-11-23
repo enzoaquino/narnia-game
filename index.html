@@ -31,7 +31,7 @@
   }
   body.touch .ctl { display: flex; align-items: center; justify-content: center; }
   #pad { grid-area: pad; }
-  #btns { grid-area: btns; flex-direction: column; gap: calc(var(--ctl) * 0.08); }
+  #btns { grid-area: btns; }
   #dpad { position: relative; width: var(--ctl); height: var(--ctl); border-radius: 50%;
     background: rgba(232, 240, 248, 0.06); border: 2px solid rgba(232, 240, 248, 0.22); }
   #dpad span { position: absolute; width: 32%; height: 32%; border-radius: 10px;
@@ -47,8 +47,14 @@
     display: flex; align-items: center; justify-content: center;
     color: #fff; font: bold calc(var(--ctl) * 0.085) "Courier New", Courier, monospace;
     border: 2px solid rgba(255, 255, 255, 0.45); }
-  #btn-sword { background: rgba(214, 50, 74, 0.55); }
-  #btn-talk { background: rgba(63, 111, 181, 0.6); }
+  /* Buttons: Talk top-left, Swap top-right (small), Attack bottom-right (biggest, under the thumb). */
+  body.touch #btns { display: grid; grid-template-areas: "talk swap" ". attack";
+    gap: calc(var(--ctl) * 0.06); align-content: center; justify-content: center; align-items: center; justify-items: center; }
+  #btn-talk { grid-area: talk; width: calc(var(--ctl) * 0.42); height: calc(var(--ctl) * 0.42); background: rgba(63, 111, 181, 0.6); }
+  #btn-attack { grid-area: attack; background: rgba(214, 50, 74, 0.55); }
+  #btn-swap { grid-area: swap; width: calc(var(--ctl) * 0.32); height: calc(var(--ctl) * 0.32);
+    background: rgba(224, 166, 60, 0.6); font-size: calc(var(--ctl) * 0.07); visibility: hidden; }
+  body.can-swap #btn-swap { visibility: visible; }
   .btn.on { filter: brightness(1.5); transform: scale(0.94); }
   #boot-error { position: fixed; inset: 0; margin: 0; padding: 16px; color: #ff9aa8; background: #2a0d12; font: 14px/1.4 monospace; white-space: pre-wrap; }
 </style>
@@ -60,7 +66,8 @@
 </div>
 <div id="btns" class="ctl" aria-hidden="true">
   <div id="btn-talk" class="btn">TALK</div>
-  <div id="btn-sword" class="btn">SWORD</div>
+  <div id="btn-swap" class="btn">SWAP</div>
+  <div id="btn-attack" class="btn">ATTACK</div>
 </div>
 <pre id="boot-error" hidden></pre>
 <script>

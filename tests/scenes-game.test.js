@@ -110,13 +110,13 @@ test('title shows keyboard hints until the screen is touched', () => {
   const keys = textsOf(new TitleScene(game));
   assert.ok(keys.includes('Press Space to continue (room 2)'));
   assert.ok(keys.includes('Press N for a new game'));
-  assert.ok(keys.includes('Arrows/WASD move · Space sword · E talk'));
+  assert.ok(keys.includes('Arrows/WASD move · Space attack · Q switch · E talk'));
   game.touch = true;
   const touch = textsOf(new TitleScene(game));
-  assert.ok(touch.includes('Tap Sword to continue (room 2)'));
+  assert.ok(touch.includes('Tap Attack to continue (room 2)'));
   assert.ok(touch.includes('Tap Talk for a new game'));
-  assert.ok(touch.includes('D-pad move · Sword · Talk'));
-  assert.ok(textsOf(new TitleScene(Object.assign(fakeGame(), { touch: true }))).includes('Tap Sword to start'));
+  assert.ok(touch.includes('D-pad move · Attack · Swap · Talk'));
+  assert.ok(textsOf(new TitleScene(Object.assign(fakeGame(), { touch: true }))).includes('Tap Attack to start'));
 });
 
 test('title on touch: Talk starts a new game when there is a save to continue', () => {
@@ -138,7 +138,7 @@ test('victory hint follows the input in use', () => {
   const game = fakeGame();
   assert.ok(textsOf(new VictoryScene(game)).includes('Press Space to play again'));
   game.touch = true;
-  assert.ok(textsOf(new VictoryScene(game)).includes('Tap Sword to play again'));
+  assert.ok(textsOf(new VictoryScene(game)).includes('Tap Attack to play again'));
 });
 
 test('the play scene camera follows Lucy on big maps', () => {

@@ -35,10 +35,11 @@ const game = {
   touch: false, // true once the on-screen controls are in use; scenes show touch hints
 };
 
-attachTouch(input, {
+const touchControls = attachTouch(input, {
   dpad: document.getElementById('dpad'),
-  sword: document.getElementById('btn-sword'),
+  attack: document.getElementById('btn-attack'),
   talk: document.getElementById('btn-talk'),
+  swap: document.getElementById('btn-swap'),
   onFirstTouch: () => { game.touch = true; },
 });
 
@@ -73,6 +74,7 @@ function frame(now) {
       input.endFrame();
       acc -= STEP;
     }
+    touchControls.setSwapVisible(game.canSwitchWeapon);
     scenes.render(renderer);
     requestAnimationFrame(frame);
   } catch (err) {

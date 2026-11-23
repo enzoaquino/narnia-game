@@ -19,7 +19,8 @@ export const KEY_ACTIONS = {
   TouchDown: 'down',
   TouchLeft: 'left',
   TouchRight: 'right',
-  TouchSword: 'attack',
+  TouchAttack: 'attack',
+  TouchSwap: 'switchWeapon',
   TouchTalk: 'interact',
 };
 

@@ -10,8 +10,9 @@ export const TOUCH_CODES = {
   down: 'TouchDown',
   left: 'TouchLeft',
   right: 'TouchRight',
-  sword: 'TouchSword',
+  attack: 'TouchAttack',
   talk: 'TouchTalk',
+  swap: 'TouchSwap',
 };
 
 const DIRS = ['up', 'down', 'left', 'right'];
@@ -45,8 +46,14 @@ export function dpadDirections(dx, dy, radius) {
  * looks touch-first or the screen is touched; then `root` gets the `touch` class
  * (which shows them, see index.html) and `onFirstTouch` is called once.
  */
-export function attachTouch(input, { dpad, sword, talk, root = document.body, onFirstTouch }) {
-  if (!dpad || !sword || !talk) return;
+export function attachTouch(input, { dpad, attack, talk, swap, root = document.body, onFirstTouch }) {
+  const controls = {
+    /** Show the Swap button only when Lucy has more than one weapon. */
+    setSwapVisible(visible) {
+      root.classList.toggle('can-swap', Boolean(visible));
+    },
+  };
+  if (!dpad || !attack || !talk || !swap) return controls;
 
   let shown = false;
   const show = () => {
@@ -118,10 +125,11 @@ export function attachTouch(input, { dpad, sword, talk, root = document.body, on
     for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) el.addEventListener(type, end);
     releases.push(release);
   };
-  button(sword, TOUCH_CODES.sword);
+  button(attack, TOUCH_CODES.attack);
   button(talk, TOUCH_CODES.talk);
+  button(swap, TOUCH_CODES.swap);
 
-  for (const el of [dpad, sword, talk]) el.addEventListener('contextmenu', (e) => e.preventDefault());
+  for (const el of [dpad, attack, talk, swap]) el.addEventListener('contextmenu', (e) => e.preventDefault());
 
   // Switching apps or tabs mid-press: let go of everything (input.js clears Input on blur too).
   const releaseAll = () => {
@@ -133,4 +141,5 @@ export function attachTouch(input, { dpad, sword, talk, root = document.body, on
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) releaseAll();
   });
+  return controls;
 }
