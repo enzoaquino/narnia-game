@@ -228,3 +228,16 @@ test('giveWeapon hands Lucy a weapon from a hook', () => {
   const room = new Room(testRoomDef({ hooks: { onEnter: (r) => r.giveWeapon('bow') } }));
   assert.deepEqual(room.player.weapons, ['dagger', 'bow']);
 });
+
+test('dropItem places a pickup centred on a point', () => {
+  const room = new Room(testRoomDef());
+  room.dropItem('key', 100, 60);
+  const k = room.pickups[0];
+  assert.deepEqual([k.kind, k.x + k.w / 2, k.y + k.h / 2], ['key', 100, 60]);
+});
+
+// Already passes today; it guards the new registry lookup in spawn.
+test('an unknown entity type passed to spawn throws', () => {
+  const room = new Room(testRoomDef());
+  assert.throws(() => room.spawn({ type: 'dragon', x: 3, y: 3 }), /unknown entity type "dragon"/);
+});

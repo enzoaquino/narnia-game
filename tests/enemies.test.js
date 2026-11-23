@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Wolf } from '../src/game/enemies.js';
+import { Wolf, ENEMY_TYPES } from '../src/game/enemies.js';
 import { WOLF, STEP, TILE } from '../src/config.js';
 import { gridSolid, seqRng, run } from './helpers.js';
 
@@ -77,4 +77,26 @@ test('spriteName reflects facing', () => {
   const w = Wolf.atTile(3, 3, seqRng([0.3, 0.99]));
   w.update(STEP, FAR_AWAY, FIELD);
   assert.match(w.spriteName(), /^wolf_right_[01]$/);
+});
+
+test('the registry builds wolves on their tile', () => {
+  const w = ENEMY_TYPES.wolf.create(3, 4, seqRng([0]));
+  assert.ok(w instanceof Wolf);
+  assert.deepEqual([w.kind, w.boss, w.x, w.y], ['wolf', false, 3 * TILE + 2, 4 * TILE + 2]);
+  assert.deepEqual(ENEMY_TYPES.wolf.footprint, { cols: 1, rows: 1 });
+  assert.equal(ENEMY_TYPES.wolf.heartDropChance, WOLF.heartDropChance);
+});
+
+test('a wolf draws as one sprite, see-through while hurt', () => {
+  const w = Wolf.atTile(3, 3, seqRng([0]));
+  assert.deepEqual(w.sprites(), [{ name: 'wolf_down_0', x: w.x - WOLF.spriteOffset.x, y: w.y - WOLF.spriteOffset.y, alpha: 1 }]);
+  w.hurt(1, 0, 0);
+  assert.equal(w.sprites()[0].alpha, 0.5);
+});
+
+test('a wolf is defeated exactly when it is dead', () => {
+  const w = Wolf.atTile(3, 3, seqRng([0]));
+  assert.equal(w.defeated, false);
+  w.hurt(99, 0, 0);
+  assert.equal(w.defeated, true);
 });

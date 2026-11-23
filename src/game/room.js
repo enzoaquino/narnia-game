@@ -1,9 +1,9 @@
-import { TILE, DOOR_OPEN_TIME, WOLF, WEAPONS } from '../config.js';
+import { TILE, DOOR_OPEN_TIME, WEAPONS } from '../config.js';
 import { overlaps } from '../engine/collision.js';
 import { DIRS } from './direction.js';
 import { parseRoomDef } from './roomdef.js';
 import { Player } from './player.js';
-import { Wolf } from './enemies.js';
+import { ENEMY_TYPES } from './enemies.js';
 import { Npc } from './npc.js';
 import { Pickup } from './items.js';
 import { Arrow } from './projectiles.js';
@@ -50,12 +50,14 @@ export class Room {
   // ----- hook API -----
 
   spawn(e) {
+    const enemy = ENEMY_TYPES[e.type];
+    if (enemy) {
+      this.enemies.push(enemy.create(e.x, e.y, this.rng));
+      this.hadEnemies = true;
+      this.clearedFired = false;
+      return;
+    }
     switch (e.type) {
-      case 'wolf':
-        this.enemies.push(Wolf.atTile(e.x, e.y, this.rng));
-        this.hadEnemies = true;
-        this.clearedFired = false;
-        break;
       case 'npc':
         this.npcs.push(new Npc(e));
         break;
@@ -85,7 +87,12 @@ export class Room {
   }
 
   enemiesRemaining() {
-    return this.enemies.filter((e) => !e.dead).length;
+    return this.enemies.filter((e) => !e.defeated).length;
+  }
+
+  /** Put a pickup centred on a point in world pixels (e.g. where an enemy stood). */
+  dropItem(kind, x, y) {
+    this.pickups.push(Pickup.centeredOn(kind, x, y));
   }
 
   say(speaker, lines, onDone) {
@@ -132,7 +139,7 @@ export class Room {
     for (const a of this.arrows) {
       a.update(dt, this.isSolidAt);
       if (a.done) continue;
-      const target = this.enemies.find((e) => !e.dead && overlaps(a, e));
+      const target = this.enemies.find((e) => !e.defeated && overlaps(a, e));
       if (target) {
         a.done = true; // one arrow, one hit (even if the enemy is still flashing)
         const c = a.center();
@@ -146,12 +153,12 @@ export class Room {
       const { x, y } = p.center();
       const damage = WEAPONS[p.weapon].damage;
       for (const e of this.enemies) {
-        if (!e.dead && overlaps(hit, e)) this.hitEnemy(e, damage, x, y);
+        if (!e.defeated && overlaps(hit, e)) this.hitEnemy(e, damage, x, y);
       }
     }
 
     for (const e of this.enemies) {
-      if (!e.dead && overlaps(e, p)) {
+      if (!e.defeated && overlaps(e, p)) {
         const c = e.center();
         p.hurt(e.damage, c.x, c.y);
       }
@@ -163,7 +170,7 @@ export class Room {
     }
     this.pickups = this.pickups.filter((i) => !i.taken);
 
-    if (this.hadEnemies && !this.clearedFired && this.enemies.length === 0) {
+    if (this.hadEnemies && !this.clearedFired && this.enemiesRemaining() === 0) {
       this.clearedFired = true;
       this.def.hooks?.onEnemiesCleared?.(this);
     }
@@ -179,14 +186,14 @@ export class Room {
   /** Damage an enemy; returns true if the hit landed. Handles what a defeat leaves behind. */
   hitEnemy(enemy, damage, fromX, fromY) {
     const landed = enemy.hurt(damage, fromX, fromY);
-    if (landed && enemy.dead) this.dropLoot(enemy);
+    if (landed && enemy.defeated) this.dropLoot(enemy);
     return landed;
   }
 
   dropLoot(enemy) {
-    if (this.rng() < WOLF.heartDropChance) {
+    if (this.rng() < ENEMY_TYPES[enemy.kind].heartDropChance) {
       const c = enemy.center();
-      this.pickups.push(Pickup.centeredOn('heart', c.x, c.y));
+      this.dropItem('heart', c.x, c.y);
     }
   }
 

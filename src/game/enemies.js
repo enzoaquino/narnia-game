@@ -13,6 +13,8 @@ const WANDER_DIRS = [
 /** The White Witch's wolf: wanders, chases the player when close, 2 hits to defeat. */
 export class Wolf {
   constructor(x, y, rng = Math.random) {
+    this.kind = 'wolf';
+    this.boss = false;
     this.x = x;
     this.y = y;
     this.w = WOLF.box.w;
@@ -39,6 +41,20 @@ export class Wolf {
 
   center() {
     return { x: this.x + this.w / 2, y: this.y + this.h / 2 };
+  }
+
+  get defeated() {
+    return this.dead;
+  }
+
+  /** What to draw, in world pixels. */
+  sprites() {
+    return [{
+      name: this.spriteName(),
+      x: this.x - WOLF.spriteOffset.x,
+      y: this.y - WOLF.spriteOffset.y,
+      alpha: this.hurtTimer > 0 ? 0.5 : 1,
+    }];
   }
 
   update(dt, player, isSolidAt) {
@@ -116,3 +132,11 @@ export class Wolf {
     return `wolf_${this.facing}_${frame}`;
   }
 }
+
+/**
+ * Every enemy a room can place, by entity type. Adding an enemy = its class + sprites + one line here.
+ * footprint: tiles it covers from its (x, y) tile, rightwards and down; all must be open floor.
+ */
+export const ENEMY_TYPES = {
+  wolf: { create: (col, row, rng) => Wolf.atTile(col, row, rng), footprint: { cols: 1, rows: 1 }, heartDropChance: WOLF.heartDropChance, boss: false },
+};

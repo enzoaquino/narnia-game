@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { validateRoomDef, parseRoomDef, RoomError } from '../src/game/roomdef.js';
+import { validateRoomDef, parseRoomDef, RoomError, ENTITY_TYPES } from '../src/game/roomdef.js';
 import { TEST_MAP, testRoomDef, withRow, bigMap } from './helpers.js';
 
 const npc = (extra = {}) => ({ type: 'npc', id: 'tumnus', sprite: 'tumnus', x: 2, y: 2, dialogue: ['Hi'], ...extra });
@@ -111,4 +111,8 @@ test('parseRoomDef throws a RoomError listing every problem', () => {
 
 test('sword and bow pickups are valid entities', () => {
   assert.deepEqual(validateRoomDef(testRoomDef({ entities: [{ type: 'sword', x: 3, y: 3 }, { type: 'bow', x: 4, y: 3 }] })), []);
+});
+
+test('entity types include every registered enemy, NPCs and items', () => {
+  for (const t of ['npc', 'key', 'heart', 'sword', 'bow', 'wolf']) assert.ok(ENTITY_TYPES.includes(t), t);
 });

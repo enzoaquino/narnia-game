@@ -1,4 +1,5 @@
 import { SCREEN_COLS, SCREEN_ROWS, MAP_MAX } from '../config.js';
+import { ENEMY_TYPES } from './enemies.js';
 
 // Map characters → tiles. Rooms may add or override entries via `legend`.
 export const DEFAULT_LEGEND = {
@@ -11,7 +12,7 @@ export const DEFAULT_LEGEND = {
   X: { tile: 'door_locked', solid: true, role: 'exit' },
 };
 
-export const ENTITY_TYPES = ['npc', 'wolf', 'key', 'heart', 'sword', 'bow'];
+export const ENTITY_TYPES = ['npc', 'key', 'heart', 'sword', 'bow', ...Object.keys(ENEMY_TYPES)];
 
 // Where the player appears next to the entrance: the first open neighbour in
 // this order, facing away from the entrance.
