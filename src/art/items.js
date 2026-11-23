@@ -183,7 +183,7 @@ export const ITEM_SPRITES = {
     rows: [
       '.kkkk...',
       'kNoook..',
-      '....kyk.',
+      'kkR.kYk.',
       '...R.kok',
       '....R.ok',
       '.....Rok',
