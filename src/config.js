@@ -22,10 +22,6 @@ export const PLAYER = {
   spriteOffset: { x: 2, y: 4 }, // sprite is drawn at (x - ox, y - oy)
   speed: 64,
   maxHealth: 6,
-  swordTime: 0.25,
-  swordCooldown: 0.15,
-  swordReach: 12,
-  swordWidth: 8,
   invulnTime: 1.0,
   knockbackSpeed: 160,
   knockbackTime: 0.15,
@@ -43,7 +39,7 @@ export const WOLF = {
   wanderMaxTime: 1.6,
   health: 2,
   damage: 1,
-  hurtTime: 0.3, // must be longer than PLAYER.swordTime so one swing = one hit
+  hurtTime: 0.3, // must be longer than every melee attackTime so one swing = one hit
   knockbackSpeed: 150,
   knockbackTime: 0.15,
   heartDropChance: 0.35,
@@ -64,4 +60,17 @@ export const DIALOGUE = {
 
 export const TOUCH = {
   deadZone: 0.25, // fraction of the D-pad radius where a finger presses nothing
+};
+
+// Weapons, in the order Lucy cycles through them.
+export const WEAPON_ORDER = ['dagger', 'sword', 'bow'];
+export const STARTING_WEAPON = 'dagger';
+export const WEAPONS = {
+  dagger: { kind: 'melee', damage: 1, attackTime: 0.18, cooldown: 0.1, reach: 9, width: 6 },
+  sword: { kind: 'melee', damage: 2, attackTime: 0.25, cooldown: 0.15, reach: 12, width: 8 },
+  bow: {
+    kind: 'ranged', damage: 1, attackTime: 0.2, cooldown: 0.45,
+    arrowSpeed: 160, arrowLength: 8, arrowThickness: 3,
+    arrowStart: 8, // px from Lucy's centre to where the arrow appears
+  },
 };

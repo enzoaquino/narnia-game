@@ -52,7 +52,7 @@ function roomWithWolfNextToPlayer(rng, hooks = {}) {
   return room;
 }
 
-test('the sword defeats a wolf and onEnemiesCleared fires once', () => {
+test('a melee hit defeats a wolf and onEnemiesCleared fires once', () => {
   let cleared = 0;
   const room = roomWithWolfNextToPlayer(NO_DROP, { onEnemiesCleared: () => cleared++ });
   room.update(STEP, press('attack'));
@@ -62,6 +62,14 @@ test('the sword defeats a wolf and onEnemiesCleared fires once', () => {
   run(30, () => room.update(STEP, NONE));
   assert.equal(cleared, 1);
   assert.equal(room.pickups.length, 0);
+});
+
+test('the sword does more damage than the dagger', () => {
+  const room = roomWithWolfNextToPlayer(NO_DROP);
+  room.enemies[0].health = 2;
+  room.player.addWeapon('sword');
+  room.update(STEP, press('attack'));
+  assert.equal(room.enemies.length, 0, 'one sword hit defeats a 2-health wolf');
 });
 
 test('a defeated wolf can drop a heart', () => {

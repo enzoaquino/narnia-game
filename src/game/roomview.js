@@ -41,11 +41,26 @@ function drawWolf(r, wolf) {
 
 function drawPlayer(r, p) {
   if (p.invuln > 0 && Math.floor(p.invuln * 10) % 2 === 1) return; // flicker while invulnerable
-  const sword = p.swordBox();
-  const drawSword = () => {
-    if (sword) r.sprite(`sword_${p.facing}`, sword.x, sword.y);
-  };
-  if (p.facing === 'up') drawSword(); // behind Lucy
+  const held = heldWeaponSprite(p);
+  if (held && p.facing === 'up') r.sprite(held.name, held.x, held.y); // behind Lucy
   r.sprite(p.spriteName(), p.x - PLAYER.spriteOffset.x, p.y - PLAYER.spriteOffset.y);
-  if (p.facing !== 'up') drawSword();
+  if (held && p.facing !== 'up') r.sprite(held.name, held.x, held.y);
+}
+
+/** What Lucy holds out while attacking: the blade on its hitbox, or the bow just in front of her. */
+export function heldWeaponSprite(p) {
+  if (!p.attacking) return null;
+  const box = p.attackBox();
+  if (box) return { name: `${p.weapon}_${p.facing}`, x: box.x, y: box.y };
+  const { x: cx, y: cy } = p.center();
+  switch (p.facing) {
+    case 'up':
+      return { name: 'bow_up', x: cx - 6, y: p.y - 4 };
+    case 'down':
+      return { name: 'bow_down', x: cx - 6, y: p.y + p.h - 2 };
+    case 'left':
+      return { name: 'bow_left', x: p.x - 4, y: cy - 6 };
+    default:
+      return { name: 'bow_right', x: p.x + p.w - 2, y: cy - 6 };
+  }
 }

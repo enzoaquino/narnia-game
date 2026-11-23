@@ -14,6 +14,7 @@ export const KEY_ACTIONS = {
   KeyE: 'interact',
   Enter: 'interact',
   KeyN: 'newGame',
+  KeyQ: 'switchWeapon',
   TouchUp: 'up',
   TouchDown: 'down',
   TouchLeft: 'left',

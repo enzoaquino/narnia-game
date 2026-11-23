@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Player } from '../src/game/player.js';
-import { PLAYER, STEP, TILE } from '../src/config.js';
+import { PLAYER, WEAPONS, WOLF, STEP, TILE } from '../src/config.js';
 import { gridSolid, fakeInput, run } from './helpers.js';
 
 const FIELD = gridSolid([
@@ -48,18 +48,26 @@ test('walls stop the player', () => {
   assert.equal(p.x, TILE);
 });
 
-test('pressing attack swings the sword in front of the player', () => {
+const armed = (weapons, weapon) => new Player(4 * TILE + 2, 3 * TILE + 2, 'down', { weapons, weapon });
+
+test('Lucy starts with only the dagger', () => {
+  const p = newPlayer();
+  assert.deepEqual(p.weapons, ['dagger']);
+  assert.equal(p.weapon, 'dagger');
+});
+
+test('pressing attack makes a melee hitbox in front of the player', () => {
   const p = newPlayer();
   p.facing = 'right';
   p.update(STEP, press('attack'), FIELD);
   assert.equal(p.attacking, true);
-  const s = p.swordBox();
+  const s = p.attackBox();
   assert.equal(s.x, p.x + p.w);
-  assert.equal(s.w, PLAYER.swordReach);
-  assert.equal(s.h, PLAYER.swordWidth);
+  assert.equal(s.w, WEAPONS.dagger.reach);
+  assert.equal(s.h, WEAPONS.dagger.width);
 });
 
-test('the sword box sits on the facing side', () => {
+test('the attack box sits on the facing side', () => {
   for (const [facing, check] of [
     ['up', (p, s) => s.y + s.h === p.y],
     ['down', (p, s) => s.y === p.y + p.h],
@@ -68,11 +76,11 @@ test('the sword box sits on the facing side', () => {
     const p = newPlayer();
     p.facing = facing;
     p.update(STEP, press('attack'), FIELD);
-    assert.ok(check(p, p.swordBox()), facing);
+    assert.ok(check(p, p.attackBox()), facing);
   }
 });
 
-test('the player cannot move while swinging', () => {
+test('the player cannot move while attacking', () => {
   const p = newPlayer();
   p.update(STEP, press('attack'), FIELD);
   const x0 = p.x;
@@ -80,17 +88,77 @@ test('the player cannot move while swinging', () => {
   assert.equal(p.x, x0);
 });
 
-test('the swing ends after swordTime and cannot restart during the cooldown', () => {
+test('an attack lasts attackTime, then the cooldown blocks a new one', () => {
   const p = newPlayer();
   p.update(STEP, press('attack'), FIELD);
-  run(Math.ceil(PLAYER.swordTime / STEP) + 1, () => p.update(STEP, NONE, FIELD));
+  run(Math.ceil(WEAPONS.dagger.attackTime / STEP) + 1, () => p.update(STEP, NONE, FIELD));
   assert.equal(p.attacking, false);
-  assert.equal(p.swordBox(), null);
+  assert.equal(p.attackBox(), null);
   p.update(STEP, press('attack'), FIELD);
   assert.equal(p.attacking, false, 'still cooling down');
-  run(Math.ceil(PLAYER.swordCooldown / STEP) + 1, () => p.update(STEP, NONE, FIELD));
+  run(Math.ceil(WEAPONS.dagger.cooldown / STEP) + 1, () => p.update(STEP, NONE, FIELD));
   p.update(STEP, press('attack'), FIELD);
   assert.equal(p.attacking, true);
+});
+
+test('the sword reaches further than the dagger', () => {
+  const p = armed(['dagger', 'sword'], 'sword');
+  p.facing = 'right';
+  p.update(STEP, press('attack'), FIELD);
+  assert.equal(p.attackBox().w, WEAPONS.sword.reach);
+  assert.ok(WEAPONS.sword.reach > WEAPONS.dagger.reach);
+});
+
+test('every melee attack is shorter than a wolf hurt flash (one swing, one hit)', () => {
+  for (const [name, w] of Object.entries(WEAPONS)) {
+    if (w.kind === 'melee') assert.ok(w.attackTime < WOLF.hurtTime, name);
+  }
+});
+
+test('addWeapon keeps weapon order and equips the new one; one already owned changes nothing', () => {
+  const p = newPlayer();
+  p.addWeapon('bow');
+  assert.deepEqual([p.weapons, p.weapon], [['dagger', 'bow'], 'bow']);
+  p.addWeapon('sword');
+  assert.deepEqual([p.weapons, p.weapon], [['dagger', 'sword', 'bow'], 'sword']);
+  p.weapon = 'dagger';
+  p.addWeapon('sword');
+  assert.equal(p.weapon, 'dagger');
+  assert.throws(() => p.addWeapon('spoon'), /unknown weapon/);
+});
+
+test('switchWeapon cycles through owned weapons, but not with one weapon or mid-attack', () => {
+  const p = armed(['dagger', 'sword', 'bow'], 'dagger');
+  p.update(STEP, press('switchWeapon'), FIELD);
+  assert.equal(p.weapon, 'sword');
+  p.update(STEP, press('switchWeapon'), FIELD);
+  assert.equal(p.weapon, 'bow');
+  p.update(STEP, press('switchWeapon'), FIELD);
+  assert.equal(p.weapon, 'dagger');
+  p.update(STEP, press('attack'), FIELD);
+  p.update(STEP, press('switchWeapon'), FIELD);
+  assert.equal(p.weapon, 'dagger', 'no switching mid-attack');
+  const solo = newPlayer();
+  solo.switchWeapon();
+  assert.equal(solo.weapon, 'dagger');
+});
+
+test('the bow makes no hitbox and fires exactly one shot per attack', () => {
+  const p = armed(['dagger', 'bow'], 'bow');
+  p.update(STEP, press('attack'), FIELD);
+  assert.equal(p.attacking, true);
+  assert.equal(p.attackBox(), null);
+  const c = p.center();
+  assert.deepEqual(p.takeShot(), { facing: 'down', x: c.x, y: c.y });
+  assert.equal(p.takeShot(), null);
+});
+
+test('getting hurt cancels an attack and any shot not yet taken', () => {
+  const p = armed(['dagger', 'bow'], 'bow');
+  p.update(STEP, press('attack'), FIELD);
+  p.hurt(1, p.x - 10, p.y);
+  assert.equal(p.attacking, false);
+  assert.equal(p.takeShot(), null);
 });
 
 test('hurt removes health, knocks back, and grants invulnerability', () => {

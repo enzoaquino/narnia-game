@@ -1,4 +1,4 @@
-import { TILE, DOOR_OPEN_TIME, WOLF } from '../config.js';
+import { TILE, DOOR_OPEN_TIME, WOLF, WEAPONS } from '../config.js';
 import { overlaps } from '../engine/collision.js';
 import { parseRoomDef } from './roomdef.js';
 import { Player } from './player.js';
@@ -114,11 +114,12 @@ export class Room {
 
     for (const e of this.enemies) e.update(dt, p, this.isSolidAt);
 
-    const sword = p.swordBox();
-    if (sword) {
+    const hit = p.attackBox();
+    if (hit) {
       const { x, y } = p.center();
+      const damage = WEAPONS[p.weapon].damage;
       for (const e of this.enemies) {
-        if (!e.dead && overlaps(sword, e) && e.hurt(1, x, y) && e.dead) this.dropLoot(e);
+        if (!e.dead && overlaps(hit, e) && e.hurt(damage, x, y) && e.dead) this.dropLoot(e);
       }
     }
 

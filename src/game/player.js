@@ -1,9 +1,10 @@
-import { PLAYER, TILE } from '../config.js';
+import { PLAYER, TILE, WEAPONS, WEAPON_ORDER } from '../config.js';
 import { moveAndSlide } from '../engine/collision.js';
 import { DIRS, chooseFacing } from './direction.js';
+import { cleanLoadout } from './loadout.js';
 
 export class Player {
-  constructor(x, y, facing = 'down') {
+  constructor(x, y, facing = 'down', loadout = undefined) {
     this.x = x;
     this.y = y;
     this.w = PLAYER.box.w;
@@ -15,18 +16,23 @@ export class Player {
     this.knockTime = 0;
     this.knockVx = 0;
     this.knockVy = 0;
-    this.swordTimer = 0;
+    const kit = cleanLoadout(loadout);
+    this.weapons = kit.weapons;
+    this.weapon = kit.weapon;
+    this.attackTimer = 0;
+    this.pendingShot = false;
     this.cooldown = 0;
     this.hasKey = false;
     this.moving = false;
     this.animTime = 0;
   }
 
-  static atTile(col, row, facing = 'down') {
+  static atTile(col, row, facing = 'down', loadout = undefined) {
     return new Player(
       col * TILE + (TILE - PLAYER.box.w) / 2,
       row * TILE + (TILE - PLAYER.box.h) / 2,
       facing,
+      loadout,
     );
   }
 
@@ -35,7 +41,7 @@ export class Player {
   }
 
   get attacking() {
-    return this.swordTimer > 0;
+    return this.attackTimer > 0;
   }
 
   center() {
@@ -52,16 +58,19 @@ export class Player {
       this.moveBy(this.knockVx * dt, this.knockVy * dt, isSolidAt, 0);
       return;
     }
-    if (this.swordTimer > 0) {
-      this.swordTimer -= dt;
-      if (this.swordTimer <= 0) {
-        this.swordTimer = 0;
-        this.cooldown = PLAYER.swordCooldown;
+    if (this.attackTimer > 0) {
+      this.attackTimer -= dt;
+      if (this.attackTimer <= 0) {
+        this.attackTimer = 0;
+        this.cooldown = WEAPONS[this.weapon].cooldown;
       }
       return;
     }
+    if (input.wasPressed('switchWeapon')) this.switchWeapon();
     if (input.wasPressed('attack') && this.cooldown === 0) {
-      this.swordTimer = PLAYER.swordTime;
+      const w = WEAPONS[this.weapon];
+      this.attackTimer = w.attackTime;
+      this.pendingShot = w.kind === 'ranged';
       return;
     }
 
@@ -81,10 +90,12 @@ export class Player {
     this.y = p.y;
   }
 
-  swordBox() {
+  /** The melee hitbox while attacking; null for the bow or when not attacking. */
+  attackBox() {
     if (!this.attacking) return null;
-    const reach = PLAYER.swordReach;
-    const width = PLAYER.swordWidth;
+    const w = WEAPONS[this.weapon];
+    if (w.kind !== 'melee') return null;
+    const { reach, width } = w;
     const { x: cx, y: cy } = this.center();
     switch (this.facing) {
       case 'up':
@@ -98,12 +109,33 @@ export class Player {
     }
   }
 
+  /** A bow shot to spawn, once per bow attack: {facing, x, y} from Lucy's centre. */
+  takeShot() {
+    if (!this.pendingShot) return null;
+    this.pendingShot = false;
+    return { facing: this.facing, ...this.center() };
+  }
+
+  addWeapon(kind) {
+    if (!WEAPONS[kind]) throw new Error(`unknown weapon "${kind}"`);
+    if (this.weapons.includes(kind)) return;
+    this.weapons = WEAPON_ORDER.filter((w) => w === kind || this.weapons.includes(w));
+    this.weapon = kind;
+  }
+
+  switchWeapon() {
+    if (this.attacking || this.weapons.length < 2) return;
+    const i = this.weapons.indexOf(this.weapon);
+    this.weapon = this.weapons[(i + 1) % this.weapons.length];
+  }
+
   /** Returns true if the hit landed (false while invulnerable or dead). */
   hurt(amount, fromX, fromY) {
     if (this.invuln > 0 || this.dead) return false;
     this.health = Math.max(0, this.health - amount);
     this.invuln = PLAYER.invulnTime;
-    this.swordTimer = 0;
+    this.attackTimer = 0;
+    this.pendingShot = false;
     const c = this.center();
     let vx = c.x - fromX;
     let vy = c.y - fromY;

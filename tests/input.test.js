@@ -53,7 +53,7 @@ test('wasPressed lasts until endFrame and is not repeated while held', () => {
 test('keyDown reports whether the game uses the key', () => {
   const input = new Input();
   assert.equal(input.keyDown('KeyE'), true);
-  assert.equal(input.keyDown('KeyQ'), false);
+  assert.equal(input.keyDown('KeyZ'), false);
 });
 
 test('clear releases everything', () => {
@@ -70,4 +70,10 @@ test('shortcut chords (Cmd/Ctrl/Alt) are not handled by the game', () => {
   for (const mod of ['metaKey', 'ctrlKey', 'altKey']) {
     assert.equal(shouldHandleKeyEvent({ code: 'KeyA', [mod]: true }), false, mod);
   }
+});
+
+test('Q switches weapons', () => {
+  const input = new Input();
+  input.keyDown('KeyQ');
+  assert.ok(input.wasPressed('switchWeapon'));
 });

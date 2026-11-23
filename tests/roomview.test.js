@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { drawRoom } from '../src/game/roomview.js';
+import { drawRoom, heldWeaponSprite } from '../src/game/roomview.js';
 import { Room } from '../src/game/room.js';
+import { Player } from '../src/game/player.js';
 import { testRoomDef, bigMap } from './helpers.js';
 
 function fakeRenderer() {
@@ -51,4 +52,14 @@ test('without a camera the whole one-screen room is drawn at 0,0', () => {
   drawRoom(r, room);
   assert.deepEqual(r.offsets, [[0, 0]]);
   assert.equal(r.calls.filter((c) => c.name === 'snow').length, 16 * 11);
+});
+
+test('the held weapon is drawn on the melee hitbox, or as a bow in front of Lucy', () => {
+  const p = Player.atTile(4, 4, 'right', { weapons: ['dagger', 'bow'], weapon: 'dagger' });
+  assert.equal(heldWeaponSprite(p), null, 'nothing while not attacking');
+  p.attackTimer = 0.1;
+  const box = p.attackBox();
+  assert.deepEqual(heldWeaponSprite(p), { name: 'dagger_right', x: box.x, y: box.y });
+  p.weapon = 'bow';
+  assert.equal(heldWeaponSprite(p).name, 'bow_right');
 });
