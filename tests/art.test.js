@@ -13,7 +13,13 @@ const REQUIRED = {
   ],
   '8x12': ['sword_up', 'sword_down'],
   '12x8': ['sword_right', 'sword_left'],
-  '8x8': ['heart_full', 'heart_half', 'heart_empty', 'key'],
+  '6x9': ['dagger_up', 'dagger_down'],
+  '9x6': ['dagger_right', 'dagger_left'],
+  '6x12': ['bow_right', 'bow_left'],
+  '12x6': ['bow_up', 'bow_down'],
+  '8x3': ['arrow_right', 'arrow_left'],
+  '3x8': ['arrow_up', 'arrow_down'],
+  '8x8': ['heart_full', 'heart_half', 'heart_empty', 'key', 'icon_dagger', 'icon_sword', 'icon_bow'],
 };
 
 for (const [size, names] of Object.entries(REQUIRED)) {

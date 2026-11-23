@@ -1,4 +1,5 @@
-// HUD and pickup items (8×8) and Lucy's sword (8×12 vertical, 12×8 horizontal).
+// HUD and pickup items (8×8) and Lucy's weapons: sword (8×12 / 12×8), dagger (6×9 / 9×6),
+// bow (6×12 / 12×6), arrow (3×8 / 8×3) and 8×8 weapon icons.
 export const ITEM_SPRITES = {
   heart_full: {
     rows: [
@@ -78,4 +79,115 @@ export const ITEM_SPRITES = {
     ],
   },
   sword_left: { mirrorOf: 'sword_right' },
+  // Dagger (6×9 / 9×6), bow (held in front of Lucy), arrow, and 8×8 weapon icons.
+  dagger_up: {
+    rows: [
+      '..kk..',
+      '.kwRk.',
+      '.kwRk.',
+      '.kwRk.',
+      '.kwRk.',
+      'kYyyYk',
+      '.knnk.',
+      '..nn..',
+      '..kk..',
+    ],
+  },
+  dagger_down: { flipOf: 'dagger_up' },
+  dagger_right: {
+    rows: [
+      '...k.....',
+      '..kYkkkk.',
+      'knnywwwwk',
+      'knnyRRRRk',
+      '..kYkkkk.',
+      '...k.....',
+    ],
+  },
+  dagger_left: { mirrorOf: 'dagger_right' },
+  bow_right: {
+    rows: [
+      'kk....',
+      'kNkk..',
+      'R.oNk.',
+      'R..kNk',
+      'R..kok',
+      'R..kYk',
+      'R..kYk',
+      'R..kok',
+      'R..kNk',
+      'R.oNk.',
+      'kNkk..',
+      'kk....',
+    ],
+  },
+  bow_left: { mirrorOf: 'bow_right' },
+  bow_up: {
+    rows: [
+      '...kkkkkk...',
+      '..kNoYYoNk..',
+      '.kNkkkkkkNk.',
+      '.ko......ok.',
+      'kN........Nk',
+      'kkRRRRRRRRkk',
+    ],
+  },
+  bow_down: { flipOf: 'bow_up' },
+  arrow_right: {
+    rows: [
+      'ee...Rk.',
+      'kooooRRk',
+      'ee...Rk.',
+    ],
+  },
+  arrow_left: { mirrorOf: 'arrow_right' },
+  arrow_up: {
+    rows: [
+      '.k.',
+      'kRk',
+      'RRR',
+      '.o.',
+      '.o.',
+      '.o.',
+      'eoe',
+      'eke',
+    ],
+  },
+  arrow_down: { flipOf: 'arrow_up' },
+  icon_dagger: {
+    rows: [
+      '........',
+      '........',
+      '....kk..',
+      '...kwk..',
+      '.YkwRk..',
+      '.kYyk...',
+      'kNkYk...',
+      'Nk.k....',
+    ],
+  },
+  icon_sword: {
+    rows: [
+      '......kk',
+      '.....kwk',
+      '....kwRk',
+      '...kwRk.',
+      '.YkwRk..',
+      '.kYyk...',
+      'kNkYk...',
+      'Nk.k....',
+    ],
+  },
+  icon_bow: {
+    rows: [
+      '.kkkk...',
+      'kNoook..',
+      'kkR.kYk.',
+      '...R.kok',
+      '....R.ok',
+      '.....Rok',
+      '.....kNk',
+      '.....kk.',
+    ],
+  },
 };
